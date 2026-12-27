@@ -571,6 +571,13 @@ h1 span { color: #d8b783; }
 .editor-panel { gap: 21px; }
 .editor-section { padding-top: 18px; border-top: 1px solid var(--line); }
 .editor-section:first-child { padding-top: 0; border-top: 0; }
+.camera-source-section { padding-top: 0; border-top: 0; }
+.camera-source-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.camera-source-heading label { display: block; margin-top: 3px; color: #f0ece3; font-size: 14px; font-weight: 700; }
+.camera-device-select { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid rgba(235, 221, 195, .2); border-radius: 3px; background: #202520; color: #e7e2d8; font: inherit; font-size: 11px; }
+.camera-device-select:focus-visible { outline: 2px solid rgba(214, 180, 125, .65); outline-offset: 2px; }
+.camera-device-select:disabled { color: #96978d; opacity: .72; }
+.camera-source-hint { margin: 7px 0 0; color: #96978d; font-size: 9px; line-height: 1.5; }
 .control-label { color: #b79a6d; font-size: 8px; letter-spacing: .16em; }
 .editor-heading h3 { color: #f0ece3; font-size: 14px; letter-spacing: -.01em; }
 .selection-pill { border-color: var(--line); border-radius: 2px; background: rgba(255, 255, 255, .025); color: #d4c8b3; font-size: 8px; letter-spacing: .04em; }

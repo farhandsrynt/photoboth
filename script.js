@@ -670,6 +670,103 @@ function updateStickers() {
   if (shots.length) draw();
 }
 
+function cameraErrorMessage(error) {
+  const cameraErrors = {
+    NotAllowedError: 'Izin kamera ditolak. Aktifkan izin kamera untuk situs ini di pengaturan browser, lalu coba lagi.',
+    NotFoundError: 'Kamera tidak ditemukan. Sambungkan atau aktifkan kamera, lalu coba lagi.',
+    NotReadableError: 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut, lalu coba lagi.',
+    OverconstrainedError: 'Kamera tidak mendukung pengaturan ini. Pilih kamera lain, lalu coba lagi.',
+    AbortError: 'Kamera gagal dimulai. Coba lagi atau muat ulang halaman.'
+  };
+  return cameraErrors[error?.name] || error?.message || 'Kamera tidak bisa dibuka. Periksa izin kamera browser dan coba lagi.';
+}
+
+async function refreshCameraDevices() {
+  const select = $('cameraDevice');
+  const activeDeviceId = video.srcObject?.getVideoTracks()[0]?.getSettings().deviceId;
+  try {
+    const devices = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'videoinput');
+    select.replaceChildren();
+    if (!devices.length) {
+      select.add(new Option('Kamera tidak ditemukan', ''));
+      select.disabled = true;
+      $('cameraSourceStatus').textContent = 'Tidak ditemukan';
+      return [];
+    }
+
+    for (const [index, device] of devices.entries()) {
+      select.add(new Option(device.label || `Kamera ${index + 1}`, device.deviceId));
+    }
+    if (devices.some(device => device.deviceId === activeDeviceId)) select.value = activeDeviceId;
+    select.disabled = !video.srcObject || devices.length < 2;
+    $('cameraSourceStatus').textContent = video.srcObject ? 'Kamera aktif' : `${devices.length} tersedia`;
+    return devices;
+  } catch (error) {
+    console.error('Daftar perangkat kamera tidak dapat dibaca:', error);
+    select.replaceChildren(new Option('Daftar kamera tidak tersedia', ''));
+    select.disabled = true;
+    $('cameraSourceStatus').textContent = 'Tidak tersedia';
+    $('msg').textContent = 'Kamera aktif, tetapi daftar perangkat tidak dapat dibaca browser.';
+    return [];
+  }
+}
+
+function preferredCamera(devices, currentDeviceId) {
+  const isVirtual = device => /virtual|obs|droidcam|iriun|phone link|continuity|snap camera/i.test(device.label);
+  const physicalDevices = devices.filter(device => !isVirtual(device));
+  const builtIn = physicalDevices.find(device => /integrated|built.?in|internal|facetime|webcam/i.test(device.label));
+  const preferred = builtIn || physicalDevices[0];
+  return preferred && preferred.deviceId !== currentDeviceId ? preferred : null;
+}
+
+async function switchCamera(deviceId, { automatic = false, refreshBackground = true } = {}) {
+  const select = $('cameraDevice');
+  const previousStream = video.srcObject;
+  const previousDeviceId = previousStream?.getVideoTracks()[0]?.getSettings().deviceId;
+  if (!previousStream || !deviceId || deviceId === previousDeviceId) return false;
+
+  select.disabled = true;
+  $('msg').textContent = 'Mengganti kamera...';
+  cameraProcessing = false;
+  stage.classList.remove('has-virtual-background');
+  const pendingTask = segmentationTask;
+  if (pendingTask) await pendingTask;
+
+  let nextStream;
+  try {
+    nextStream = await navigator.mediaDevices.getUserMedia({
+      video: { deviceId: { exact: deviceId }, width: { ideal: 1280 } },
+      audio: false
+    });
+    video.srcObject = nextStream;
+    await video.play();
+    previousStream.getTracks().forEach(track => track.stop());
+    await refreshCameraDevices();
+    if (refreshBackground) await updateCameraBackground();
+    else $('msg').textContent = 'Kamera siap. Pilih latar dan filter favoritmu!';
+    return true;
+  } catch (error) {
+    nextStream?.getTracks().forEach(track => track.stop());
+    video.srcObject = previousStream;
+    try {
+      await video.play();
+    } catch (restoreError) {
+      console.error('Kamera sebelumnya tidak dapat dipulihkan:', restoreError);
+    }
+    await refreshCameraDevices();
+    select.value = previousDeviceId || '';
+    $('msg').textContent = automatic
+      ? 'Kamera bawaan tidak dapat dipilih otomatis. Pilih perangkat kamera dari daftar.'
+      : `Tidak dapat mengganti kamera. Kamera sebelumnya tetap dipilih. ${cameraErrorMessage(error)}`;
+    console.error('Perangkat kamera tidak dapat diganti:', error);
+    return false;
+  }
+}
+
+$('cameraDevice').addEventListener('change', event => {
+  switchCamera(event.currentTarget.value);
+});
+
 document.querySelectorAll('input[name="filter"]').forEach(option => {
   option.addEventListener('change', updateFilter);
 });
@@ -704,20 +801,17 @@ $('start').addEventListener('click', async () => {
     stage.classList.add('is-live');
     startButton.hidden = true;
     $('shoot').hidden = false;
+    const devices = await refreshCameraDevices();
+    const currentDeviceId = video.srcObject.getVideoTracks()[0]?.getSettings().deviceId;
+    const preferred = preferredCamera(devices, currentDeviceId);
+    if (preferred) await switchCamera(preferred.deviceId, { automatic: true, refreshBackground: false });
   } catch (error) {
     video.srcObject?.getTracks().forEach(track => track.stop());
     video.srcObject = null;
     stage.classList.remove('is-live', 'has-virtual-background');
     $('shoot').hidden = true;
     startButton.disabled = false;
-    const cameraErrors = {
-      NotAllowedError: 'Izin kamera ditolak. Aktifkan izin kamera untuk situs ini di pengaturan browser, lalu coba lagi.',
-      NotFoundError: 'Kamera tidak ditemukan. Sambungkan atau aktifkan kamera, lalu coba lagi.',
-      NotReadableError: 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut, lalu coba lagi.',
-      OverconstrainedError: 'Kamera tidak mendukung pengaturan ini. Periksa kamera yang aktif, lalu coba lagi.',
-      AbortError: 'Kamera gagal dimulai. Coba lagi atau muat ulang halaman.'
-    };
-    $('msg').textContent = cameraErrors[error?.name] || error.message || 'Kamera tidak bisa dibuka. Periksa izin kamera browser dan coba lagi.';
+    $('msg').textContent = cameraErrorMessage(error);
     console.error('Kamera tidak dapat dibuka:', error);
     return;
   }

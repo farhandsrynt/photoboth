@@ -80,6 +80,19 @@
         </div>
 
         <div class="editor-panel">
+          <section class="editor-section camera-source-section" aria-labelledby="camera-source-title">
+            <div class="camera-source-heading">
+              <div>
+                <p class="control-label">CAMERA INPUT</p>
+                <label for="cameraDevice" id="camera-source-title">Pilih perangkat kamera</label>
+              </div>
+              <span class="selection-pill" id="cameraSourceStatus">Pilih otomatis</span>
+            </div>
+            <select id="cameraDevice" class="camera-device-select" aria-describedby="camera-source-hint" disabled>
+              <option value="">Nyalakan kamera untuk melihat perangkat</option>
+            </select>
+            <p class="camera-source-hint" id="camera-source-hint">Jika pratinjau gelap, pilih Integrated Camera atau webcam yang sedang digunakan.</p>
+          </section>
           <section class="editor-section" aria-labelledby="background-title">
             <div class="editor-heading">
               <div>
@@ -404,6 +417,6 @@
       <span>RUANG FOTO © 2026</span>
     </footer>
   </main>
-  <script defer src="script.js?v=cinema-camera-2"></script>
+  <script defer src="script.js?v=cinema-camera-3"></script>
 </body>
 </html>
