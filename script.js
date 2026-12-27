@@ -19,6 +19,10 @@ const filters = {
 
 const frames = {
   love: { name: 'Love hearts', background: '#fff2f5', trim: '#e887a2', ink: '#81394c', accent: '#d95d81', tagline: 'SWEET ON THIS MOMENT', motif: 'heart', layout: 'heart-strip' },
+  comic: { name: 'Comic pop', background: '#fff2a6', trim: '#262329', ink: '#262329', accent: '#f04450', tagline: 'POW! THAT IS A LOOK', motif: 'star', layout: 'comic-strip' },
+  halloween: { name: 'Halloween', background: '#2d2348', trim: '#ff9a45', ink: '#fff0ce', accent: '#f5a048', tagline: 'TRICK OR SNAP?', motif: 'pumpkin', layout: 'halloween-strip' },
+  pinkbow: { name: 'Pink coquette', background: '#ffe4f0', trim: '#ec89ae', ink: '#8c4564', accent: '#c35582', tagline: 'A LITTLE PINK DAYDREAM', motif: 'bow' },
+  pinkparty: { name: 'Pink sticker party', background: '#fff0f5', trim: '#ec91b4', ink: '#864963', accent: '#ed719c', tagline: 'CUTE OVERLOAD', motif: 'heart' },
   cherry: { name: 'Cherry pop', background: '#ffe2e8', trim: '#f1788e', ink: '#81394c', accent: '#a33553', tagline: 'SWEET ON THIS MOMENT', motif: 'heart' },
   y2k: { name: 'Y2K angel', background: '#eee8ff', trim: '#9e7bf2', ink: '#493579', accent: '#74cfe2', tagline: 'MAIN CHARACTER ENERGY', motif: 'star' },
   matcha: { name: 'Matcha club', background: '#e5eedb', trim: '#8ca879', ink: '#40583d', accent: '#b8c98c', tagline: 'A LITTLE MOMENT OF JOY', motif: 'flower' },
@@ -147,10 +151,91 @@ function drawCloud(x, y, color) {
   context.restore();
 }
 
+function drawBat(x, y, size, color) {
+  context.save();
+  context.translate(x, y);
+  context.scale(size / 36, size / 36);
+  context.beginPath();
+  context.moveTo(0, -3);
+  context.lineTo(-5, -9);
+  context.lineTo(-7, -4);
+  context.bezierCurveTo(-14, -12, -19, -10, -18, 0);
+  context.lineTo(-12, -3);
+  context.lineTo(-13, 4);
+  context.lineTo(-5, 1);
+  context.lineTo(0, 8);
+  context.lineTo(5, 1);
+  context.lineTo(13, 4);
+  context.lineTo(12, -3);
+  context.lineTo(18, 0);
+  context.bezierCurveTo(19, -10, 14, -12, 7, -4);
+  context.lineTo(5, -9);
+  context.closePath();
+  context.fillStyle = color;
+  context.fill();
+  context.restore();
+}
+
+function drawBow(x, y, size, color) {
+  context.save();
+  context.translate(x, y);
+  context.fillStyle = color;
+  context.beginPath();
+  context.moveTo(-2, 0);
+  context.bezierCurveTo(-size, -size * .85, -size, size * .65, -2, 2);
+  context.closePath();
+  context.fill();
+  context.beginPath();
+  context.moveTo(2, 0);
+  context.bezierCurveTo(size, -size * .85, size, size * .65, 2, 2);
+  context.closePath();
+  context.fill();
+  context.beginPath();
+  context.arc(0, 1, size * .16, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+}
+
+function drawPumpkin(x, y, size, color) {
+  context.save();
+  context.translate(x, y);
+  context.fillStyle = '#73834e';
+  context.fillRect(-2, -size * .48, 4, size * .2);
+  context.fillStyle = color;
+  context.beginPath();
+  context.ellipse(0, 0, size * .48, size * .36, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#402d50';
+  context.beginPath();
+  context.moveTo(-size * .24, -size * .02);
+  context.lineTo(-size * .12, -size * .17);
+  context.lineTo(-size * .07, 0);
+  context.closePath();
+  context.moveTo(size * .24, -size * .02);
+  context.lineTo(size * .12, -size * .17);
+  context.lineTo(size * .07, 0);
+  context.closePath();
+  context.fill();
+  context.beginPath();
+  context.moveTo(-size * .17, size * .1);
+  context.lineTo(-size * .08, size * .17);
+  context.lineTo(0, size * .11);
+  context.lineTo(size * .08, size * .17);
+  context.lineTo(size * .17, size * .1);
+  context.lineTo(size * .13, size * .24);
+  context.lineTo(-size * .13, size * .24);
+  context.closePath();
+  context.fill();
+  context.restore();
+}
+
 function drawMotif(frame, x, y, size) {
   if (frame.motif === 'heart') drawHeart(x, y, size, frame.accent);
   else if (frame.motif === 'flower') drawFlower(x, y, frame.accent);
   else if (frame.motif === 'cloud') drawCloud(x, y, frame.accent);
+  else if (frame.motif === 'bat') drawBat(x, y, size * 1.7, frame.accent);
+  else if (frame.motif === 'bow') drawBow(x, y, size * .9, frame.accent);
+  else if (frame.motif === 'pumpkin') drawPumpkin(x, y, size, frame.accent);
   else drawStar(x, y, size * .55, frame.accent);
 }
 
@@ -309,12 +394,194 @@ function drawClassicStrip(frame, filter) {
   context.letterSpacing = '0px';
 }
 
+function drawBurst(x, y, outer, inner, points, color) {
+  context.beginPath();
+  for (let point = 0; point < points * 2; point++) {
+    const angle = -Math.PI / 2 + point * Math.PI / points;
+    const radius = point % 2 === 0 ? outer : inner;
+    const px = x + Math.cos(angle) * radius;
+    const py = y + Math.sin(angle) * radius;
+    if (point === 0) context.moveTo(px, py);
+    else context.lineTo(px, py);
+  }
+  context.closePath();
+  context.fillStyle = color;
+  context.fill();
+  context.strokeStyle = '#262329';
+  context.lineWidth = 4;
+  context.lineJoin = 'round';
+  context.stroke();
+  context.lineJoin = 'miter';
+}
+
+function drawComicStrip(filter) {
+  const frame = frames.comic;
+  const x = 77;
+  const width = 506;
+  const photoHeight = 365;
+  const photoStep = 472;
+  const photoY = 145;
+
+  canvas.width = 660;
+  canvas.height = 1705;
+  context.fillStyle = frame.background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let row = 0; row < canvas.height; row += 22) {
+    for (let column = 0; column < canvas.width; column += 22) {
+      if ((row / 22 + column / 22) % 2 === 0) {
+        context.beginPath();
+        context.arc(column + 4, row + 4, 1.6, 0, Math.PI * 2);
+        context.fillStyle = 'rgba(38, 35, 41, .2)';
+        context.fill();
+      }
+    }
+  }
+
+  context.strokeStyle = '#262329';
+  context.lineWidth = 8;
+  context.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+  context.fillStyle = '#fff9ec';
+  context.beginPath();
+  context.moveTo(129, 36);
+  context.lineTo(531, 36);
+  context.lineTo(558, 80);
+  context.lineTo(531, 124);
+  context.lineTo(129, 124);
+  context.lineTo(102, 80);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = '#262329';
+  context.lineWidth = 4;
+  context.stroke();
+  context.fillStyle = '#ed4556';
+  context.textAlign = 'center';
+  context.font = '900 30px system-ui, sans-serif';
+  context.fillText('COMIC POP!', canvas.width / 2, 77);
+  context.fillStyle = '#262329';
+  context.font = '800 9px system-ui, sans-serif';
+  context.letterSpacing = '2px';
+  context.fillText('YOUR MOMENT IN THE SPOTLIGHT', canvas.width / 2, 108);
+  context.letterSpacing = '0px';
+
+  const stickers = ['POW!', 'ZAP!', 'WOW!'];
+  shots.forEach((shot, index) => {
+    const y = photoY + index * photoStep;
+    context.save();
+    context.translate(x + width / 2, y + photoHeight / 2);
+    context.rotate(index % 2 === 0 ? -.012 : .012);
+    context.fillStyle = '#ed4556';
+    context.fillRect(-width / 2 - 8, -photoHeight / 2 - 8, width + 16, photoHeight + 16);
+    context.fillStyle = '#262329';
+    context.fillRect(-width / 2 - 3, -photoHeight / 2 - 3, width + 6, photoHeight + 6);
+    context.save();
+    context.filter = filter.css;
+    context.drawImage(shot, -width / 2, -photoHeight / 2, width, photoHeight);
+    context.restore();
+    context.strokeStyle = '#fff9ec';
+    context.lineWidth = 3;
+    context.strokeRect(-width / 2, -photoHeight / 2, width, photoHeight);
+    context.restore();
+
+    drawBurst(63, y + 18, 41, 28, 11, index % 2 === 0 ? '#ffdd54' : '#7ee7ec');
+    context.save();
+    context.translate(63, y + 18);
+    context.rotate(-.14);
+    context.fillStyle = '#262329';
+    context.textAlign = 'center';
+    context.font = '900 12px system-ui, sans-serif';
+    context.fillText(stickers[index], 0, 4);
+    context.restore();
+
+    context.fillStyle = '#262329';
+    context.textAlign = 'center';
+    context.font = '900 12px system-ui, sans-serif';
+    context.letterSpacing = '2px';
+    context.fillText(['THE GOOD STUFF', 'LOOKING ICONIC', 'ROLL CREDITS'][index], canvas.width / 2, y + photoHeight + 31);
+    context.letterSpacing = '0px';
+  });
+
+  context.fillStyle = '#262329';
+  context.textAlign = 'center';
+  context.font = '700 13px system-ui, sans-serif';
+  context.fillText(new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), canvas.width / 2, canvas.height - 48);
+}
+
+function drawHalloweenStrip(filter) {
+  const frame = frames.halloween;
+  const x = 82;
+  const width = 496;
+  const photoHeight = 350;
+  const photoY = 151;
+  const photoStep = 435;
+
+  canvas.width = 660;
+  canvas.height = 1555;
+  context.fillStyle = frame.background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  context.strokeStyle = frame.trim;
+  context.lineWidth = 8;
+  context.strokeRect(17, 17, canvas.width - 34, canvas.height - 34);
+  context.lineWidth = 2;
+  context.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+  drawPumpkin(70, 69, 34, '#fa9c45');
+  drawPumpkin(canvas.width - 70, 69, 34, '#fa9c45');
+  context.fillStyle = '#fff0ce';
+  context.textAlign = 'center';
+  context.font = '900 26px system-ui, sans-serif';
+  context.fillText('TRICK OR SNAP?', canvas.width / 2, 72);
+  context.fillStyle = '#ffc475';
+  context.font = '700 9px system-ui, sans-serif';
+  context.letterSpacing = '2px';
+  context.fillText('A LITTLE SPOOKY PHOTO STORY', canvas.width / 2, 98);
+  context.letterSpacing = '0px';
+
+  shots.forEach((shot, index) => {
+    const y = photoY + index * photoStep;
+    context.fillStyle = '#150f25';
+    context.fillRect(x - 7, y - 7, width + 14, photoHeight + 14);
+    context.save();
+    context.filter = filter.css;
+    context.drawImage(shot, x, y, width, photoHeight);
+    context.restore();
+    context.strokeStyle = frame.trim;
+    context.lineWidth = 4;
+    context.strokeRect(x, y, width, photoHeight);
+
+    drawBat(53, y + photoHeight / 2, 28, '#bd9af7');
+    drawBat(canvas.width - 53, y + photoHeight / 2, 28, '#bd9af7');
+    drawMotif(frame, 89, y + photoHeight + 32, 13);
+    drawMotif(frame, canvas.width - 89, y + photoHeight + 32, 13);
+    context.fillStyle = '#fff0ce';
+    context.textAlign = 'center';
+    context.font = '800 10px system-ui, sans-serif';
+    context.letterSpacing = '2px';
+    context.fillText(['BOO, THAT IS CUTE', 'NIGHT OF THE CUTIES', 'HOCUS POCUS, POSE'][index], canvas.width / 2, y + photoHeight + 36);
+    context.letterSpacing = '0px';
+  });
+
+  drawMotif(frame, 81, canvas.height - 74, 16);
+  drawMotif(frame, canvas.width - 81, canvas.height - 74, 16);
+  context.fillStyle = '#fff0ce';
+  context.textAlign = 'center';
+  context.font = '700 14px system-ui, sans-serif';
+  context.fillText(new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), canvas.width / 2, canvas.height - 70);
+  context.font = '700 9px system-ui, sans-serif';
+  context.letterSpacing = '2px';
+  context.fillText('MADE OF MAGIC & MEMORIES', canvas.width / 2, canvas.height - 48);
+  context.letterSpacing = '0px';
+}
+
 function draw() {
   if (!shots.length) return;
 
   const frame = frames[selected('frame')];
   const filter = filters[selected('filter')];
   if (frame.layout === 'heart-strip') drawLoveStrip(filter);
+  else if (frame.layout === 'comic-strip') drawComicStrip(filter);
+  else if (frame.layout === 'halloween-strip') drawHalloweenStrip(filter);
   else drawClassicStrip(frame, filter);
   $('dl').href = canvas.toDataURL('image/png');
   result.hidden = false;

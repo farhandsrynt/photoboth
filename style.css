@@ -297,6 +297,18 @@ video { width: 100%; height: 100%; display: block; object-fit: cover; transform:
 .frame-art--love { --frame-bg: #f9dfe6; --frame-accent: #db7292; --frame-ink: #95435d; background-image: repeating-linear-gradient(90deg, #f4cada 0 8px, #fff2f5 8px 17px); }
 .frame-art--love::before { width: 34%; height: 70%; border: 0; background: #fff8f8; box-shadow: 0 0 0 2px #fff8f8; clip-path: polygon(50% 94%, 9% 54%, 5% 34%, 14% 15%, 32% 13%, 50% 35%, 68% 13%, 86% 15%, 95% 34%, 91% 54%); }
 .frame-art--love::after { content: "♥     ♥     ♥"; font-size: 8px; }
+.frame-art--comic { --frame-bg: #fff2a6; --frame-accent: #262329; --frame-ink: #262329; background-image: radial-gradient(#262329 1px, transparent 1.7px); background-size: 9px 9px; }
+.frame-art--comic::before { border: 2px solid #262329; background: linear-gradient(145deg, #f3b7a2 0 35%, #927a84 36% 66%, #efd293 67%); box-shadow: 3px 3px 0 #ed4556; }
+.frame-art--comic::after { right: 1px; bottom: 3px; color: #e94153; content: "POW!"; font-size: 9px; font-style: italic; letter-spacing: .08em; -webkit-text-stroke: .2px #fff; }
+.frame-art--halloween { --frame-bg: #30264a; --frame-accent: #f5a048; --frame-ink: #fff0ce; background-image: radial-gradient(#f4c874 1px, transparent 1.6px); background-size: 15px 15px; }
+.frame-art--halloween::before { border-color: #ff9a45; background: linear-gradient(145deg, #f4b387 0 35%, #605174 36% 66%, #dfbd79 67%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 0 9px rgba(245, 160, 72, .55); }
+.frame-art--halloween::after { color: #ffc06f; content: "☾   ✦   BOO"; }
+.frame-art--pinkbow { --frame-bg: #ffe4f0; --frame-accent: #ec89ae; --frame-ink: #8c4564; background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.5) 0 5px, transparent 5px 11px); }
+.frame-art--pinkbow::before { border-color: #f2a7c2; background: linear-gradient(145deg, #f4b9ab 0 35%, #927d99 36% 66%, #efd4b0 67%); }
+.frame-art--pinkbow::after { content: "୨୧    ♡    ୨୧"; font-size: 8px; letter-spacing: 0; }
+.frame-art--pinkparty { --frame-bg: #fff0f5; --frame-accent: #ec91b4; --frame-ink: #864963; background-image: radial-gradient(#ec91b4 1.2px, transparent 1.8px); background-size: 12px 12px; }
+.frame-art--pinkparty::before { border-color: #ed9db9; background: linear-gradient(145deg, #f4b9ab 0 35%, #927d99 36% 66%, #efd4b0 67%); }
+.frame-art--pinkparty::after { content: "♡  ★  ♡"; font-size: 8px; }
 .frame-art--cherry { --frame-bg: #ffe2e8; --frame-accent: #f1788e; --frame-ink: #a33553; }
 .frame-art--y2k { --frame-bg: #eee8ff; --frame-accent: #9e7bf2; --frame-ink: #6644a8; background-image: radial-gradient(ellipse, #c0b0ff 0 2px, transparent 3px), linear-gradient(135deg, transparent 45%, rgba(255,255,255,.6) 46% 48%, transparent 49%); background-size: 22px 20px, 100% 100%; }
 .frame-art--y2k::after { content: "✦  ☆  ✦"; }
@@ -316,6 +328,10 @@ video { width: 100%; height: 100%; display: block; object-fit: cover; transform:
 .frame-option:nth-child(3n + 2) .frame-art::before { transform: rotate(2deg); }
 .frame-option:nth-child(3n) .frame-art::before { transform: rotate(-2deg); }
 .frame-option input:checked + .frame-tile .frame-art { box-shadow: inset 0 0 0 2px var(--frame-accent); }
+
+.result-frames { margin: 0 0 22px; padding: 18px; border: 1px solid #eee8dd; border-radius: 14px; background: #fbf9f2; }
+.frame-hint { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+.result-frames .frame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .action-row { margin-top: 14px; }
 .primary-button, .download-button {
@@ -401,6 +417,8 @@ video { width: 100%; height: 100%; display: block; object-fit: cover; transform:
   .result-heading { align-items: flex-start; }
   .download-button { min-height: 37px; padding: 0 10px; gap: 6px; font-size: 10px; white-space: nowrap; }
   .result-preview { padding: 12px; }
+  .result-frames { padding: 14px; }
+  .result-frames .frame-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer { min-height: 58px; }
 }
 
