@@ -20,6 +20,9 @@ const filters = {
 const frames = {
   love: { name: 'Love hearts', background: '#fff2f5', trim: '#e887a2', ink: '#81394c', accent: '#d95d81', tagline: 'SWEET ON THIS MOMENT', motif: 'heart', layout: 'heart-strip' },
   comic: { name: 'Comic pop', background: '#fff2a6', trim: '#262329', ink: '#262329', accent: '#f04450', tagline: 'POW! THAT IS A LOOK', motif: 'star', layout: 'comic-strip' },
+  manga: { name: 'Manga burst', background: '#ffdf42', trim: '#17151b', ink: '#17151b', accent: '#eb4b49', tagline: 'BAM! YOUR MOMENT, IN COLOR', motif: 'star', layout: 'manga-strip' },
+  kawaii: { name: 'Kawaii diary', background: '#ffdce9', trim: '#df6a9d', ink: '#88415d', accent: '#ee75a6', tagline: 'LITTLE THINGS, BIG MEMORIES', motif: 'heart', layout: 'kawaii-strip' },
+  scrapbook: { name: 'Blue scrapbook', background: '#172f4d', trim: '#72d5e8', ink: '#e5f6ff', accent: '#84ddea', tagline: 'COLLECT THE GOOD DAYS', motif: 'star', layout: 'scrapbook-strip' },
   halloween: { name: 'Halloween', background: '#2d2348', trim: '#ff9a45', ink: '#fff0ce', accent: '#f5a048', tagline: 'TRICK OR SNAP?', motif: 'pumpkin', layout: 'halloween-strip' },
   pinkbow: { name: 'Pink coquette', background: '#ffe4f0', trim: '#ec89ae', ink: '#8c4564', accent: '#c35582', tagline: 'A LITTLE PINK DAYDREAM', motif: 'bow' },
   pinkparty: { name: 'Pink sticker party', background: '#fff0f5', trim: '#ec91b4', ink: '#864963', accent: '#ed719c', tagline: 'CUTE OVERLOAD', motif: 'heart' },
@@ -507,6 +510,349 @@ function drawComicStrip(filter) {
   context.fillText(new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), canvas.width / 2, canvas.height - 48);
 }
 
+function roundedRectPath(x, y, width, height, radius) {
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.lineTo(x + width - radius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + radius);
+  context.lineTo(x + width, y + height - radius);
+  context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  context.lineTo(x + radius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - radius);
+  context.lineTo(x, y + radius);
+  context.quadraticCurveTo(x, y, x + radius, y);
+  context.closePath();
+}
+
+function drawRoundedPhoto(shot, x, y, width, height, radius, filter) {
+  context.save();
+  roundedRectPath(x, y, width, height, radius);
+  context.clip();
+  context.filter = filter.css;
+  context.drawImage(shot, x, y, width, height);
+  context.restore();
+  context.save();
+  roundedRectPath(x, y, width, height, radius);
+  context.strokeStyle = '#fff';
+  context.lineWidth = 3;
+  context.stroke();
+  context.restore();
+}
+
+function drawCameraSticker(x, y, scale, color) {
+  context.save();
+  context.translate(x, y);
+  context.scale(scale, scale);
+  context.fillStyle = '#f8fdff';
+  context.strokeStyle = color;
+  context.lineWidth = 3;
+  roundedRectPath(-25, -16, 50, 34, 7);
+  context.fill();
+  context.stroke();
+  context.fillStyle = color;
+  context.fillRect(-11, -21, 17, 6);
+  context.beginPath();
+  context.arc(2, 1, 10, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#d5f5fa';
+  context.beginPath();
+  context.arc(2, 1, 5, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.arc(18, -8, 2, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+}
+
+function drawBearSticker(x, y, size, color) {
+  context.save();
+  context.translate(x, y);
+  context.fillStyle = '#fff8f1';
+  context.strokeStyle = color;
+  context.lineWidth = 3;
+  for (const earX of [-size * .32, size * .32]) {
+    context.beginPath();
+    context.arc(earX, -size * .28, size * .19, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+  }
+  context.beginPath();
+  context.ellipse(0, 0, size * .43, size * .39, 0, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+  context.fillStyle = color;
+  for (const eyeX of [-size * .15, size * .15]) {
+    context.beginPath();
+    context.arc(eyeX, -size * .04, size * .035, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.fillStyle = '#f39ab6';
+  for (const cheekX of [-size * .24, size * .24]) {
+    context.beginPath();
+    context.ellipse(cheekX, size * .12, size * .09, size * .05, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.strokeStyle = color;
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc(0, size * .1, size * .08, 0, Math.PI);
+  context.stroke();
+  context.restore();
+}
+
+function drawMangaStrip(filter) {
+  const frame = frames.manga;
+  const x = 77;
+  const width = 506;
+  const photoHeight = 365;
+  const photoY = 154;
+  const photoStep = 472;
+
+  canvas.width = 660;
+  canvas.height = 1705;
+  context.fillStyle = frame.background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let ray = 0; ray < 28; ray++) {
+    const angle = (ray / 28) * Math.PI * 2;
+    context.strokeStyle = ray % 2 ? 'rgba(255,255,255,.5)' : 'rgba(239,75,73,.12)';
+    context.lineWidth = ray % 2 ? 13 : 7;
+    context.beginPath();
+    context.moveTo(canvas.width / 2 + Math.cos(angle) * 90, 86 + Math.sin(angle) * 50);
+    context.lineTo(canvas.width / 2 + Math.cos(angle) * 440, 86 + Math.sin(angle) * 165);
+    context.stroke();
+  }
+  for (let row = 0; row < canvas.height; row += 18) {
+    for (let column = 0; column < canvas.width; column += 18) {
+      if ((row / 18 + column / 18) % 2 === 0) {
+        context.fillStyle = 'rgba(35, 30, 25, .15)';
+        context.beginPath();
+        context.arc(column + 3, row + 3, 1.4, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+  }
+
+  context.strokeStyle = frame.ink;
+  context.lineWidth = 8;
+  context.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+  drawBurst(330, 80, 240, 199, 14, '#fff8df');
+  context.fillStyle = frame.ink;
+  context.lineWidth = 4;
+  context.stroke();
+  context.fillStyle = '#ed454e';
+  context.textAlign = 'center';
+  context.font = '900 34px system-ui, sans-serif';
+  context.fillText('MANGA BURST!', 330, 76);
+  context.fillStyle = frame.ink;
+  context.font = '800 10px system-ui, sans-serif';
+  context.letterSpacing = '2px';
+  context.fillText('A WHOLE LOT OF MAIN CHARACTER ENERGY', 330, 104);
+  context.letterSpacing = '0px';
+
+  const words = ['BAM!', 'WOW!', 'SNAP!'];
+  shots.forEach((shot, index) => {
+    const y = photoY + index * photoStep;
+    context.fillStyle = '#fffaf0';
+    context.fillRect(x - 9, y - 9, width + 18, photoHeight + 18);
+    context.fillStyle = index % 2 ? '#36c4d6' : '#ee4b4c';
+    context.fillRect(x - 5, y - 5, width + 10, photoHeight + 10);
+    context.fillStyle = frame.ink;
+    context.fillRect(x, y, width, photoHeight);
+    context.save();
+    context.filter = filter.css;
+    context.drawImage(shot, x + 5, y + 5, width - 10, photoHeight - 10);
+    context.restore();
+    context.strokeStyle = '#fffaf0';
+    context.lineWidth = 3;
+    context.strokeRect(x + 5, y + 5, width - 10, photoHeight - 10);
+
+    drawBurst(57, y + 27, 41, 28, 12, index === 1 ? '#38c7d9' : '#f04b4f');
+    context.fillStyle = '#fff';
+    context.textAlign = 'center';
+    context.font = '900 12px system-ui, sans-serif';
+    context.fillText(words[index], 57, y + 31);
+    drawStar(602, y + 46, 19, '#ef4c4e');
+    context.fillStyle = frame.ink;
+    context.fillRect(129, y + photoHeight + 12, 402, 30);
+    context.fillStyle = '#fff9df';
+    context.font = '900 11px system-ui, sans-serif';
+    context.letterSpacing = '2px';
+    context.fillText(['THE GOOD STUFF', 'LOOKING ICONIC', 'ROLL CREDITS'][index], 330, y + photoHeight + 32);
+    context.letterSpacing = '0px';
+  });
+
+  drawBurst(79, canvas.height - 79, 35, 25, 10, '#ef4c4e');
+  drawBurst(canvas.width - 79, canvas.height - 79, 35, 25, 10, '#36c4d6');
+  context.fillStyle = frame.ink;
+  context.textAlign = 'center';
+  context.font = '800 13px system-ui, sans-serif';
+  context.fillText(new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), 330, canvas.height - 74);
+}
+
+function drawKawaiiStrip(filter) {
+  const frame = frames.kawaii;
+  const photoX = 99;
+  const photoWidth = 462;
+  const photoHeight = 340;
+  const photoY = 159;
+  const photoStep = 474;
+
+  canvas.width = 660;
+  canvas.height = 1705;
+  context.fillStyle = frame.background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  for (let row = 0; row < canvas.height; row += 34) {
+    for (let column = 0; column < canvas.width; column += 34) {
+      if ((row / 34 + column / 34) % 2 === 0) {
+        context.fillStyle = 'rgba(255,255,255,.47)';
+        context.fillRect(column, row, 17, 17);
+      }
+    }
+  }
+  context.fillStyle = '#fff8f5';
+  context.fillRect(29, 25, canvas.width - 58, canvas.height - 50);
+  context.strokeStyle = '#e17ba2';
+  context.lineWidth = 5;
+  context.setLineDash([2, 8]);
+  context.strokeRect(39, 35, canvas.width - 78, canvas.height - 70);
+  context.setLineDash([]);
+  drawBow(88, 78, 25, '#e96e9f');
+  drawBow(canvas.width - 88, 78, 25, '#e96e9f');
+  context.fillStyle = '#9d476b';
+  context.textAlign = 'center';
+  context.font = '900 30px "Playfair Display", Georgia, serif';
+  context.fillText('KAWAII DIARY', 330, 81);
+  context.font = '700 9px system-ui, sans-serif';
+  context.letterSpacing = '2px';
+  context.fillText('LITTLE THINGS, BIG MEMORIES', 330, 105);
+  context.letterSpacing = '0px';
+
+  shots.forEach((shot, index) => {
+    const y = photoY + index * photoStep;
+    context.save();
+    context.shadowColor = 'rgba(125, 59, 86, .2)';
+    context.shadowBlur = 13;
+    context.shadowOffsetY = 5;
+    context.fillStyle = '#fff';
+    context.fillRect(photoX - 11, y - 11, photoWidth + 22, photoHeight + 70);
+    context.restore();
+    context.strokeStyle = '#e77da4';
+    context.lineWidth = 3;
+    context.strokeRect(photoX - 11, y - 11, photoWidth + 22, photoHeight + 70);
+    drawRoundedPhoto(shot, photoX, y, photoWidth, photoHeight, 9, filter);
+    drawBearSticker(77, y + 30, 47, '#bd6687');
+    drawHeart(583, y + 45, 22, '#ee78a5');
+    drawStar(75, y + photoHeight - 12, 20, '#ffc94d');
+    drawBow(canvas.width - 75, y + photoHeight - 11, 18, '#d86e9a');
+    context.fillStyle = '#914766';
+    context.textAlign = 'center';
+    context.font = '800 11px system-ui, sans-serif';
+    context.letterSpacing = '2px';
+    context.fillText(['MY HAPPY PLACE', 'BESTIES FOREVER', 'A DAY TO KEEP'][index], 330, y + photoHeight + 38);
+    context.letterSpacing = '0px';
+    drawHeart(136, y + photoHeight + 34, 9, '#e883a8');
+    drawHeart(524, y + photoHeight + 34, 9, '#e883a8');
+  });
+
+  drawBearSticker(91, canvas.height - 80, 48, '#bd6687');
+  drawHeart(canvas.width - 91, canvas.height - 80, 23, '#ee78a5');
+  context.fillStyle = '#914766';
+  context.textAlign = 'center';
+  context.font = '700 14px system-ui, sans-serif';
+  context.fillText(new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), 330, canvas.height - 76);
+  context.font = '700 9px system-ui, sans-serif';
+  context.letterSpacing = '1.5px';
+  context.fillText('MADE WITH A LITTLE EXTRA LOVE', 330, canvas.height - 55);
+  context.letterSpacing = '0px';
+}
+
+function drawScrapbookStrip(filter) {
+  const frame = frames.scrapbook;
+  const photoX = 105;
+  const photoWidth = 450;
+  const photoHeight = 338;
+  const photoY = 170;
+  const photoStep = 468;
+
+  canvas.width = 660;
+  canvas.height = 1705;
+  context.fillStyle = frame.background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  for (let row = 24; row < canvas.height; row += 31) {
+    for (let column = 20; column < canvas.width; column += 31) {
+      context.fillStyle = 'rgba(131, 203, 226, .22)';
+      context.beginPath();
+      context.arc(column, row, 1.3, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  context.strokeStyle = '#b2ecf5';
+  context.lineWidth = 3;
+  context.setLineDash([2, 9]);
+  context.strokeRect(27, 27, canvas.width - 54, canvas.height - 54);
+  context.setLineDash([]);
+  context.fillStyle = '#eafaff';
+  context.textAlign = 'center';
+  context.font = '900 29px system-ui, sans-serif';
+  context.fillText('BLUE HOUR', 330, 69);
+  context.fillStyle = '#9fe6f2';
+  context.font = '800 9px system-ui, sans-serif';
+  context.letterSpacing = '2px';
+  context.fillText('A SCRAPBOOK OF YOUR BEST ANGLES', 330, 94);
+  context.letterSpacing = '0px';
+  drawCameraSticker(91, 76, .9, '#2189a9');
+  drawStar(canvas.width - 88, 72, 21, '#ffd675');
+
+  shots.forEach((shot, index) => {
+    const y = photoY + index * photoStep;
+    context.save();
+    context.translate(330, y + photoHeight / 2);
+    context.rotate(index % 2 === 0 ? -.012 : .012);
+    context.fillStyle = '#eaf8f9';
+    context.fillRect(-photoWidth / 2 - 16, -photoHeight / 2 - 14, photoWidth + 32, photoHeight + 58);
+    context.strokeStyle = '#67b7d0';
+    context.lineWidth = 5;
+    context.strokeRect(-photoWidth / 2 - 16, -photoHeight / 2 - 14, photoWidth + 32, photoHeight + 58);
+    context.save();
+    context.filter = filter.css;
+    context.drawImage(shot, -photoWidth / 2, -photoHeight / 2, photoWidth, photoHeight);
+    context.restore();
+    context.strokeStyle = '#fff';
+    context.lineWidth = 4;
+    context.strokeRect(-photoWidth / 2, -photoHeight / 2, photoWidth, photoHeight);
+    context.restore();
+
+    context.save();
+    context.translate(144, y - 5);
+    context.rotate(-.12);
+    context.fillStyle = 'rgba(155, 226, 236, .75)';
+    context.fillRect(-36, -10, 72, 19);
+    context.restore();
+    drawStar(79, y + 66, 17, '#f4cb70');
+    drawCameraSticker(575, y + photoHeight - 4, .58, '#2189a9');
+    context.fillStyle = '#204660';
+    context.textAlign = 'center';
+    context.font = '800 10px system-ui, sans-serif';
+    context.letterSpacing = '2px';
+    context.fillText(['THE GOOD DAYS', 'ON FILM FOREVER', 'KEEP THIS ONE'][index], 330, y + photoHeight + 35);
+    context.letterSpacing = '0px';
+    drawMotif(frame, 89, y + photoHeight + 31, 12);
+    drawMotif(frame, canvas.width - 89, y + photoHeight + 31, 12);
+  });
+
+  drawCameraSticker(105, canvas.height - 81, .8, '#2189a9');
+  context.fillStyle = '#eafaff';
+  context.textAlign = 'center';
+  context.font = '700 14px system-ui, sans-serif';
+  context.fillText(new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), 330, canvas.height - 77);
+  context.font = '700 9px system-ui, sans-serif';
+  context.letterSpacing = '1.5px';
+  context.fillText('COLLECT THE GOOD DAYS', 330, canvas.height - 54);
+  context.letterSpacing = '0px';
+  drawStar(canvas.width - 105, canvas.height - 81, 17, '#ffd675');
+}
+
 function drawHalloweenStrip(filter) {
   const frame = frames.halloween;
   const x = 82;
@@ -581,6 +927,9 @@ function draw() {
   const filter = filters[selected('filter')];
   if (frame.layout === 'heart-strip') drawLoveStrip(filter);
   else if (frame.layout === 'comic-strip') drawComicStrip(filter);
+  else if (frame.layout === 'manga-strip') drawMangaStrip(filter);
+  else if (frame.layout === 'kawaii-strip') drawKawaiiStrip(filter);
+  else if (frame.layout === 'scrapbook-strip') drawScrapbookStrip(filter);
   else if (frame.layout === 'halloween-strip') drawHalloweenStrip(filter);
   else drawClassicStrip(frame, filter);
   $('dl').href = canvas.toDataURL('image/png');

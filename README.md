@@ -1,6 +1,6 @@
 # Ruang Foto
 
-Photobooth berbasis browser dengan pilihan enam filter, sebelas desain bingkai (termasuk tema Love Hearts, comic, Halloween, dan pink), hitung mundur tiga foto, dan unduhan photo strip. Kamera dan pemrosesan foto berjalan di perangkat pengguna; foto tidak diunggah.
+Photobooth berbasis browser dengan pilihan enam filter, empat belas desain bingkai (termasuk Manga Burst, Kawaii Diary, Blue Scrapbook, Love Hearts, comic, Halloween, dan tema pink), hitung mundur tiga foto, dan unduhan photo strip. Kamera dan pemrosesan foto berjalan di perangkat pengguna; foto tidak diunggah.
 
 ## Menjalankan
 
@@ -12,4 +12,4 @@ Repository ini dipublikasikan melalui GitHub Pages di [https://farhandsrynt.gith
 
 Tunggu deployment GitHub Pages selesai setelah perubahan diunggah. Buka situs melalui HTTPS dan izinkan akses kamera saat diminta browser.
 
-Setelah kamera aktif, pilih filter lalu tekan **Ambil 3 foto**. Setelah selesai, pilih satu dari sebelas bingkai untuk menerapkan desainnya pada hasil unduhan photo strip.
+Setelah kamera aktif, pilih filter lalu tekan **Ambil 3 foto**. Setelah selesai, pilih salah satu dari empat belas bingkai untuk menerapkan desainnya pada hasil dan unduhan photo strip.

@@ -300,6 +300,15 @@ video { width: 100%; height: 100%; display: block; object-fit: cover; transform:
 .frame-art--comic { --frame-bg: #fff2a6; --frame-accent: #262329; --frame-ink: #262329; background-image: radial-gradient(#262329 1px, transparent 1.7px); background-size: 9px 9px; }
 .frame-art--comic::before { border: 2px solid #262329; background: linear-gradient(145deg, #f3b7a2 0 35%, #927a84 36% 66%, #efd293 67%); box-shadow: 3px 3px 0 #ed4556; }
 .frame-art--comic::after { right: 1px; bottom: 3px; color: #e94153; content: "POW!"; font-size: 9px; font-style: italic; letter-spacing: .08em; -webkit-text-stroke: .2px #fff; }
+.frame-art--manga { --frame-bg: #ffdf42; --frame-accent: #17151b; --frame-ink: #17151b; background-image: radial-gradient(#e74d49 1px, transparent 1.7px), repeating-conic-gradient(from 8deg at 50% 48%, rgba(255,255,255,.5) 0 5deg, transparent 5deg 13deg); background-size: 10px 10px, 100% 100%; }
+.frame-art--manga::before { border: 3px solid #17151b; background: linear-gradient(145deg, #ffc09a 0 35%, #8c7380 36% 66%, #f0d59c 67%); box-shadow: 4px 4px 0 #ee4d49; }
+.frame-art--manga::after { color: #e33c45; content: "BAM!  ✦  SNAP!"; font-size: 8px; font-style: italic; }
+.frame-art--kawaii { --frame-bg: #ffd8e7; --frame-accent: #df6a9d; --frame-ink: #88415d; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.42) 0 8px, transparent 8px 16px), radial-gradient(#ec8cb2 1px, transparent 1.5px); background-size: auto, 12px 12px; }
+.frame-art--kawaii::before { border: 4px solid #fff7f4; background: linear-gradient(145deg, #f3b7a2 0 35%, #927d99 36% 66%, #efd4b0 67%); box-shadow: 0 0 0 2px #df6a9d, 3px 3px 0 rgba(132, 60, 94, .2); }
+.frame-art--kawaii::after { color: #c34f83; content: "♡  ୨୧  ★"; font-size: 9px; }
+.frame-art--scrapbook { --frame-bg: #162e4b; --frame-accent: #72d5e8; --frame-ink: #e1f6ff; background-image: repeating-linear-gradient(135deg, transparent 0 8px, rgba(134,205,232,.25) 8px 9px, transparent 9px 17px), radial-gradient(#7fd9ea 1px, transparent 1.8px); background-size: auto, 15px 15px; }
+.frame-art--scrapbook::before { border: 3px solid #ecf8fa; background: linear-gradient(145deg, #efbda2 0 35%, #73859c 36% 66%, #ead3a8 67%); box-shadow: 3px 3px 0 #4a9fc2; }
+.frame-art--scrapbook::after { color: #a6eff8; content: "✦  SNAP!  ☁"; font-size: 8px; }
 .frame-art--halloween { --frame-bg: #30264a; --frame-accent: #f5a048; --frame-ink: #fff0ce; background-image: radial-gradient(#f4c874 1px, transparent 1.6px); background-size: 15px 15px; }
 .frame-art--halloween::before { border-color: #ff9a45; background: linear-gradient(145deg, #f4b387 0 35%, #605174 36% 66%, #dfbd79 67%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 0 9px rgba(245, 160, 72, .55); }
 .frame-art--halloween::after { color: #ffc06f; content: "☾   ✦   BOO"; }
