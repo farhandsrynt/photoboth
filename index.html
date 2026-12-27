@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f4f1e9">
+  <meta name="theme-color" content="#101411">
   <title>Ruang Foto — Photobooth</title>
-  <link rel="stylesheet" href="style.css?v=photo-costume-1">
+  <link rel="stylesheet" href="style.css?v=cinema-broadcast-1">
 </head>
 <body>
   <main class="page">
@@ -20,43 +20,43 @@
         </span>
         <span>ruang<span class="brand-light">foto</span></span>
       </a>
-      <div class="topbar-note"><span class="sparkle" aria-hidden="true">✳</span> Your little photo moment</div>
+      <div class="topbar-note"><span class="on-air-dot" aria-hidden="true"></span><span class="studio-ready">STANDBY</span><span class="topbar-divider" aria-hidden="true"></span> STUDIO PHOTO / 01</div>
     </header>
 
     <div class="booth-layout">
       <section class="intro">
-        <p class="eyebrow"><span></span> MINI PHOTO STUDIO</p>
-        <h1>Momen kecil,<br><span>cerita besar.</span></h1>
-        <p class="intro-copy">Atur gayamu, senyum ke kamera, dan bawa pulang strip foto yang jadi kamu banget.</p>
+        <p class="eyebrow"><span></span> RUANG FOTO PRESENTS <span class="eyebrow-index">VOL. 01 — PERSONAL BROADCAST</span></p>
+        <h1>Momenmu,<br><span>jadi sinema.</span></h1>
+        <p class="intro-copy">Sebuah studio kecil untuk cerita besarmu. Atur pencahayaan, pilih suasana, lalu biarkan kamera merekam versimu.</p>
 
-        <div class="steps" aria-label="Cara menggunakan photobooth">
+        <div class="steps" aria-label="Urutan sesi pemotretan">
           <div class="step">
             <span class="step-number">01</span>
-            <span><strong>Nyalakan kamera</strong><small>Izinkan akses kamera di browser</small></span>
+            <span><strong>Atur panggung</strong><small>Pilih latar dan tone film</small></span>
           </div>
           <div class="step">
             <span class="step-number">02</span>
-            <span><strong>Atur gaya & pose</strong><small>Pilih filter favoritmu</small></span>
+            <span><strong>Mulai sesi</strong><small>Izinkan kamera di browser</small></span>
           </div>
           <div class="step">
             <span class="step-number">03</span>
-            <span><strong>Jepret & pilih bingkai</strong><small>Tiga pose, lalu atur gaya strip fotomu</small></span>
+            <span><strong>Rekam ceritamu</strong><small>Tiga frame, satu kenangan</small></span>
           </div>
         </div>
 
         <div class="privacy-note">
           <span class="lock-icon" aria-hidden="true">✦</span>
-          <span><strong>Privat, selalu.</strong> Foto diproses langsung di perangkatmu dan tidak diunggah.</span>
+          <span><strong>Ruang privat.</strong> Rekaman foto diproses di perangkatmu dan tidak disiarkan ke mana pun.</span>
         </div>
       </section>
 
       <section class="booth-card" aria-label="Studio photobooth">
         <div class="card-heading">
           <div>
-            <p class="card-kicker">THE PHOTO BOOTH</p>
-            <h2>Siap untuk senyum?</h2>
+            <p class="card-kicker">CAMERA DEPARTMENT <span class="kicker-divider">/</span> TAKE 01</p>
+            <h2>Studio sedang menunggu.</h2>
           </div>
-          <span class="shot-tag"><span class="shot-dot"></span> 3 SHOTS</span>
+          <span class="shot-tag"><span class="shot-dot"></span> 3 TAKE <span class="tag-divider">/</span> 01 ROLL</span>
         </div>
 
         <div class="stage" id="stage">
@@ -74,16 +74,16 @@
             <strong>Ruang fotomu menunggu</strong>
             <span>Aktifkan kamera untuk mulai</span>
           </div>
-          <span class="live-badge" id="liveBadge"><span></span> LIVE</span>
+          <span class="live-badge" id="liveBadge"><span></span> ON AIR</span>
           <div id="count" aria-live="assertive" aria-atomic="true"></div>
-          <span class="stage-caption" aria-hidden="true">SMILE, IT'S YOUR MOMENT</span>
+          <span class="stage-caption" aria-hidden="true">RUANG FOTO <span>/</span> CAMERA 01</span>
         </div>
 
         <div class="editor-panel">
           <section class="editor-section" aria-labelledby="background-title">
             <div class="editor-heading">
               <div>
-                <p class="control-label">01 / PICK YOUR SCENE</p>
+                <p class="control-label">01 / SET THE SCENE</p>
                 <h3 id="background-title">Pilih latar kamera</h3>
               </div>
               <span class="selection-pill" id="backgroundSelection">Red velvet</span>
@@ -152,7 +152,7 @@
           <section class="editor-section" aria-labelledby="filter-title">
             <div class="editor-heading">
               <div>
-                <p class="control-label">02 / COLOR MOOD</p>
+                <p class="control-label">02 / GRADE THE FILM</p>
                 <h3 id="filter-title">Pilih filter</h3>
               </div>
               <span class="selection-pill" id="filterSelection">Natural</span>
@@ -215,11 +215,11 @@
         <div class="action-row">
           <button id="start" class="primary-button" type="button">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.8"/></svg>
-            <span>Nyalakan kamera</span>
+            <span>Masuk studio</span>
           </button>
           <button id="shoot" class="primary-button" type="button" hidden>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
-            <span>Ambil 3 foto</span>
+            <span>Rekam 3 frame</span>
           </button>
         </div>
         <p id="msg" class="status-message" role="status">Siap? Kamera hanya digunakan di browser ini.</p>
@@ -229,8 +229,8 @@
     <section class="result-card" id="result" hidden aria-labelledby="result-title">
       <div class="result-heading">
         <div>
-          <p class="card-kicker">YOUR PHOTO STRIP</p>
-          <h2 id="result-title">Momenmu, sudah jadi.</h2>
+          <p class="card-kicker">DEVELOPED FILM <span class="kicker-divider">/</span> CONTACT SHEET</p>
+          <h2 id="result-title">Sebuah cerita dalam tiga frame.</h2>
         </div>
         <a class="download-button" id="dl" download="photobooth.png">
           Unduh foto
@@ -240,7 +240,7 @@
       <section class="editor-section sticker-section" aria-labelledby="sticker-title">
         <div class="editor-heading">
           <div>
-            <p class="control-label">03 / COSTUME YOUR SHOTS</p>
+            <p class="control-label">03 / STYLE YOUR CAST</p>
             <h3 id="sticker-title">Tambah stiker ke foto</h3>
           </div>
           <span class="selection-pill" id="stickerSelection">Tanpa stiker</span>
@@ -273,7 +273,7 @@
       <section class="editor-section frame-section result-frames" aria-labelledby="frame-title">
         <div class="editor-heading">
           <div>
-            <p class="control-label">04 / MAKE IT YOURS</p>
+            <p class="control-label">04 / FRAME THE STORY</p>
             <h3 id="frame-title">Pilih bingkai favorit</h3>
           </div>
           <span class="selection-pill" id="frameSelection">Love hearts</span>
@@ -405,6 +405,6 @@
     </footer>
   </main>
   <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js"></script>
-  <script defer src="script.js?v=photo-costume-1"></script>
+  <script defer src="script.js?v=cinema-broadcast-1"></script>
 </body>
 </html>
