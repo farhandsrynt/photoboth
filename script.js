@@ -41,10 +41,10 @@ const cameraBackgrounds = {
   velvet: { name: 'Red velvet' },
   retro: { name: 'Retro picnic' },
   pink: { name: 'Pink studio' },
-  sunset: { name: 'Sunset' },
-  starlight: { name: 'Starlight' },
+  browncurtain: { name: 'Cocoa velvet' },
+  canvas: { name: 'Canvas studio' },
   comic: { name: 'Comic' },
-  matcha: { name: 'Matcha' }
+  cameracheck: { name: 'Camera club' }
 };
 
 const frames = {
@@ -195,59 +195,103 @@ function drawCameraBackground(target, name, width, height) {
     return;
   }
 
-  if (name === 'sunset') {
-    gradient.addColorStop(0, '#718bb8');
-    gradient.addColorStop(.52, '#e9a2a0');
-    gradient.addColorStop(1, '#f5c18e');
+  if (name === 'browncurtain') {
+    gradient.addColorStop(0, '#24160f');
+    gradient.addColorStop(.5, '#70442b');
+    gradient.addColorStop(1, '#321d14');
     target.fillStyle = gradient;
     target.fillRect(0, 0, width, height);
-    target.fillStyle = 'rgba(255, 232, 183, .95)';
-    target.beginPath();
-    target.arc(width * .76, height * .3, height * .105, 0, Math.PI * 2);
-    target.fill();
-    target.fillStyle = '#9c7188';
-    target.beginPath();
-    target.moveTo(0, height * .78);
-    target.quadraticCurveTo(width * .24, height * .51, width * .48, height * .78);
-    target.quadraticCurveTo(width * .78, height * .54, width, height * .77);
-    target.lineTo(width, height);
-    target.lineTo(0, height);
-    target.fill();
-    target.fillStyle = 'rgba(73, 72, 99, .52)';
-    target.fillRect(0, height * .9, width, height * .1);
+    for (let fold = 0; fold < 13; fold++) {
+      const x = fold * width / 12;
+      const foldGradient = target.createLinearGradient(x - 28, 0, x + 30, 0);
+      foldGradient.addColorStop(0, 'rgba(24, 13, 9, .54)');
+      foldGradient.addColorStop(.38, 'rgba(232, 174, 116, .12)');
+      foldGradient.addColorStop(.7, 'rgba(206, 143, 90, .28)');
+      foldGradient.addColorStop(1, 'rgba(24, 13, 9, .48)');
+      target.fillStyle = foldGradient;
+      target.beginPath();
+      target.moveTo(x - 35, 0);
+      target.quadraticCurveTo(x - 10, height * .44, x - 37, height);
+      target.lineTo(x + 8, height);
+      target.quadraticCurveTo(x + 43, height * .42, x + 8, 0);
+      target.closePath();
+      target.fill();
+    }
+    target.fillStyle = '#d5b782';
+    target.fillRect(0, 8, width, 8);
+    target.fillStyle = '#4b2b1d';
+    target.fillRect(0, 17, width, 7);
+    target.fillStyle = 'rgba(255, 222, 165, .9)';
+    for (let bulb = 0; bulb < 9; bulb++) {
+      target.beginPath();
+      target.arc(38 + bulb * 66, 37 + (bulb % 2) * 4, 3, 0, Math.PI * 2);
+      target.fill();
+    }
+    target.fillStyle = 'rgba(26, 14, 10, .32)';
+    target.fillRect(0, height * .91, width, height * .09);
     return;
   }
 
-  if (name === 'starlight') {
-    gradient.addColorStop(0, '#111a35');
-    gradient.addColorStop(.62, '#353a70');
-    gradient.addColorStop(1, '#8d648f');
+  if (name === 'canvas') {
+    gradient.addColorStop(0, '#d8c5a6');
+    gradient.addColorStop(.58, '#bfa784');
+    gradient.addColorStop(1, '#82715c');
     target.fillStyle = gradient;
     target.fillRect(0, 0, width, height);
-    target.fillStyle = '#fff0ce';
-    target.beginPath();
-    target.arc(width * .78, height * .2, height * .065, 0, Math.PI * 2);
-    target.fill();
-    target.fillStyle = '#4e426d';
-    target.beginPath();
-    target.arc(width * .81, height * .18, height * .06, 0, Math.PI * 2);
-    target.fill();
-    for (let i = 0; i < 55; i++) {
-      const x = ((i * 97 + 31) % 593) / 600 * width;
-      const y = ((i * 67 + 19) % 218) / 450 * height;
-      target.fillStyle = i % 4 === 0 ? '#ffd98b' : 'rgba(255,255,255,.85)';
-      target.beginPath();
-      target.arc(x, y, i % 5 === 0 ? 2.5 : 1.2, 0, Math.PI * 2);
-      target.fill();
+    for (let x = 0; x < width; x += 4) {
+      target.fillStyle = x % 8 === 0 ? 'rgba(67, 47, 30, .09)' : 'rgba(255, 245, 220, .09)';
+      target.fillRect(x, 0, 1, height);
     }
-    target.fillStyle = '#242c4f';
+    for (let y = 0; y < height; y += 4) {
+      target.fillStyle = y % 8 === 0 ? 'rgba(67, 47, 30, .08)' : 'rgba(255, 245, 220, .08)';
+      target.fillRect(0, y, width, 1);
+    }
+    target.save();
+    target.globalAlpha = .72;
+    target.fillStyle = '#e2c9a5';
     target.beginPath();
-    target.moveTo(0, height * .87);
-    target.quadraticCurveTo(width * .33, height * .7, width * .57, height * .88);
-    target.quadraticCurveTo(width * .82, height * .68, width, height * .84);
-    target.lineTo(width, height);
-    target.lineTo(0, height);
+    target.ellipse(width * .48, height * .36, width * .24, height * .43, -.18, 0, Math.PI * 2);
     target.fill();
+    target.fillStyle = '#8e6550';
+    target.beginPath();
+    target.ellipse(width * .18, height * .31, width * .09, height * .2, .42, 0, Math.PI * 2);
+    target.fill();
+    target.fillStyle = '#766c52';
+    target.beginPath();
+    target.ellipse(width * .82, height * .35, width * .1, height * .22, -.4, 0, Math.PI * 2);
+    target.fill();
+    target.restore();
+    target.fillStyle = 'rgba(50, 37, 27, .25)';
+    target.fillRect(0, height * .89, width, height * .11);
+    return;
+  }
+
+  if (name === 'cameracheck') {
+    const tile = 56;
+    for (let row = 0; row < height; row += tile) {
+      for (let column = 0; column < width; column += tile) {
+        target.fillStyle = ((row / tile + column / tile) % 2 === 0) ? '#eadbc2' : '#8b5f43';
+        target.fillRect(column, row, tile, tile);
+      }
+    }
+    target.fillStyle = 'rgba(55, 35, 24, .12)';
+    target.fillRect(0, 0, width, height);
+    target.fillStyle = 'rgba(31, 22, 17, .42)';
+    target.fillRect(0, height * .84, width, height * .16);
+    target.fillStyle = '#d8ba87';
+    target.fillRect(0, height * .82, width, 5);
+    drawVintageCamera(target, width * .2, height * .25, .62);
+    drawVintageCamera(target, width * .82, height * .75, .86);
+    target.fillStyle = '#f4e7d0';
+    target.textAlign = 'center';
+    target.font = '700 14px Georgia, serif';
+    target.fillText('CAMERA CLUB', width * .5, height * .13);
+    target.fillStyle = '#543b2b';
+    target.font = '700 12px Georgia, serif';
+    target.fillText('say cheese!', width * .5, height * .93);
+    for (const [x, y] of [[width * .53, height * .31], [width * .73, height * .2], [width * .12, height * .64]]) {
+      drawStickerSparkle(target, x, y, 13, '#f8e7bd');
+    }
     return;
   }
 
@@ -279,31 +323,6 @@ function drawCameraBackground(target, name, width, height) {
           target.fill();
         }
       }
-    }
-    return;
-  }
-
-  if (name === 'matcha') {
-    gradient.addColorStop(0, '#dce9c8');
-    gradient.addColorStop(.62, '#a5c89b');
-    gradient.addColorStop(1, '#738e6c');
-    target.fillStyle = gradient;
-    target.fillRect(0, 0, width, height);
-    target.fillStyle = 'rgba(246, 239, 213, .82)';
-    target.beginPath();
-    target.ellipse(width * .5, height * .56, width * .31, height * .49, 0, 0, Math.PI * 2);
-    target.fill();
-    for (let i = 0; i < 10; i++) {
-      const x = i % 2 === 0 ? width * .08 : width * .92;
-      const y = height * (.12 + i * .085);
-      target.save();
-      target.translate(x, y);
-      target.rotate(i % 2 === 0 ? -.5 : .5);
-      target.fillStyle = i % 2 === 0 ? '#688b67' : '#7fa77a';
-      target.beginPath();
-      target.ellipse(0, 0, 13, 30, 0, 0, Math.PI * 2);
-      target.fill();
-      target.restore();
     }
     return;
   }

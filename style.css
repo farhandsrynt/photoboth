@@ -347,18 +347,18 @@ video { width: 100%; height: 100%; display: block; object-fit: cover; transform:
 .background-art::before, .background-art::after { position: absolute; content: ""; }
 .background-art::before { bottom: -24px; left: 28%; width: 44%; height: 80px; border-radius: 50% 50% 0 0; background: rgba(255,255,255,.5); }
 .background-art::after { top: 9px; right: 12px; width: 17px; height: 17px; border-radius: 50%; background: #fff1c2; }
-.background-art--sunset { background: linear-gradient(#99b9dc 0%, #f5b093 58%, #905875 100%); }
-.background-art--sunset::before { bottom: 13px; left: 55%; width: 20px; height: 20px; border-radius: 50%; background: #ffe6aa; box-shadow: 0 0 13px rgba(255,230,170,.7); }
-.background-art--sunset::after { top: auto; right: 0; bottom: 0; left: 0; width: 100%; height: 17px; border-radius: 50% 50% 0 0; background: #73506c; }
-.background-art--starlight { background: linear-gradient(145deg, #172746, #514c86 70%, #bd83b2); }
-.background-art--starlight::before { bottom: 8px; left: 24%; width: 15px; height: 15px; border-radius: 50%; background: #f8edcf; box-shadow: 0 0 0 5px rgba(248,237,207,.12), 30px -24px 0 -6px #fff, 67px -8px 0 -6px #fff, 103px -31px 0 -6px #fff; }
-.background-art--starlight::after { top: 12px; right: 12px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: -37px 21px 0 #fff, -67px -2px 0 #fff; }
+.background-art--browncurtain { background: repeating-linear-gradient(90deg, #352014 0 8px, #75492e 13px 22px, #492b1b 31px 39px, #8a5c39 46px 51px, #352014 60px 68px); }
+.background-art--browncurtain::before { top: 5px; right: 8%; bottom: auto; left: 8%; width: auto; height: 12px; border-radius: 0 0 50% 50%; background: #d4b680; box-shadow: 0 2px 0 #4a2c1d; }
+.background-art--browncurtain::after { top: auto; right: 12%; bottom: 8px; width: 5px; height: 5px; background: #ffedc5; box-shadow: -44px -1px 0 #ffedc5, 44px -1px 0 #ffedc5; }
+.background-art--canvas { background-color: #bda784; background-image: repeating-linear-gradient(0deg, transparent 0 3px, rgba(64, 45, 29, .13) 3px 4px), repeating-linear-gradient(90deg, transparent 0 3px, rgba(255, 244, 221, .2) 3px 4px), linear-gradient(135deg, #d9c7a8, #92795e); }
+.background-art--canvas::before { bottom: -5px; left: 37%; width: 35%; height: 70px; border-radius: 50% 50% 0 0; background: linear-gradient(145deg, #e2c9a5 0 47%, #9a7155 48% 70%, #6e7059 71%); box-shadow: 0 0 0 3px rgba(246, 231, 205, .65); }
+.background-art--canvas::after { top: 9px; right: 15px; width: 15px; height: 15px; border-radius: 50%; background: #f2dfbd; box-shadow: -84px 8px 0 -3px #996c50, -55px 23px 0 -5px #7a755b; }
+.background-art--cameracheck { background-color: #eadbc2; background-image: conic-gradient(#8b5f43 25%, transparent 0 50%, #8b5f43 0 75%, transparent 0); background-size: 20px 20px; }
+.background-art--cameracheck::before { right: 9px; bottom: 6px; left: auto; width: 34px; height: 22px; border: 2px solid #4f3525; border-radius: 5px; background: linear-gradient(#d9bd92 0 5px, #605343 5px 100%); box-shadow: 0 0 0 3px #eadbc2; }
+.background-art--cameracheck::after { top: auto; right: 18px; bottom: 12px; width: 9px; height: 9px; border: 2px solid #f2e7d4; border-radius: 50%; background: #403026; box-shadow: -70px -35px 0 -2px #ffe3a6, -112px -10px 0 -2px #ffe3a6; }
 .background-art--comic { background: repeating-conic-gradient(from 8deg at 50% 55%, #ffe14b 0 9deg, #fff5bf 9deg 15deg); }
 .background-art--comic::before { bottom: -14px; left: 34%; width: 32%; height: 66px; border: 2px solid #28252b; border-radius: 50% 50% 0 0; background: linear-gradient(145deg, #f4b9ab, #927d99 65%, #efd4b0); }
 .background-art--comic::after { top: 5px; right: 5px; width: auto; height: auto; border-radius: 3px; background: #ee4b4e; color: white; content: "POW!"; font-size: 8px; font-weight: 900; padding: 2px 4px; transform: rotate(8deg); }
-.background-art--matcha { background: linear-gradient(145deg, #dce9c8, #a5c89b 55%, #738e6c); }
-.background-art--matcha::before { bottom: -28px; left: 30%; width: 40%; height: 82px; border-radius: 50% 50% 0 0; background: #ecddbd; }
-.background-art--matcha::after { top: 8px; right: 13px; width: 14px; height: 23px; border-radius: 100% 0 100% 0; background: #617e5d; transform: rotate(30deg); }
 .background-art--original { background: repeating-linear-gradient(135deg, #eeeae1 0 8px, #d6d2c9 8px 10px); }
 .background-art--original::before { inset: 11px 25%; width: auto; height: auto; border: 1px solid #b4b0a7; border-radius: 4px; background: rgba(255,255,255,.55); }
 .background-art--original::after { top: 20px; right: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: #b4b0a7; }
