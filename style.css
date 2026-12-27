@@ -203,6 +203,9 @@ h1 span { color: var(--orange); font-style: italic; }
 }
 
 video { width: 100%; height: 100%; display: block; object-fit: cover; transform: scaleX(-1); }
+#cameraCanvas { position: absolute; inset: 0; display: none; width: 100%; height: 100%; object-fit: cover; }
+.stage.has-virtual-background #v { visibility: hidden; }
+.stage.has-virtual-background #cameraCanvas { display: block; }
 
 .camera-placeholder {
   position: absolute;
@@ -330,6 +333,35 @@ video { width: 100%; height: 100%; display: block; object-fit: cover; transform:
 .frame-art--midnight::after { content: "✦    ☾    ✦"; }
 .frame-art--sky { --frame-bg: #dceefa; --frame-accent: #76adcc; --frame-ink: #426d8b; background-image: radial-gradient(ellipse at 12px 10px, rgba(255,255,255,.92) 0 5px, transparent 5.5px), radial-gradient(ellipse at 27px 26px, rgba(255,255,255,.8) 0 4px, transparent 4.5px); background-size: 39px 32px; }
 .frame-art--sky::after { content: "☁    ✦    ☁"; }
+
+.background-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.background-option { position: relative; display: block; min-width: 0; cursor: pointer; }
+.background-option input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.background-tile { display: flex; min-width: 0; flex-direction: column; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fffefa; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.background-option:hover .background-tile { transform: translateY(-2px); border-color: #ccc8b8; }
+.background-option input:checked + .background-tile { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(241, 111, 74, .12); }
+.background-option input:focus-visible + .background-tile { outline: 3px solid rgba(112, 137, 41, .45); outline-offset: 3px; }
+.background-tile::after { position: absolute; z-index: 1; top: 11px; right: 11px; display: grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; background: var(--orange); color: white; content: "✓"; font-size: 10px; font-weight: 700; opacity: 0; transform: scale(.7); transition: opacity .16s ease, transform .16s ease; }
+.background-option input:checked + .background-tile::after { opacity: 1; transform: scale(1); }
+.background-art { position: relative; display: block; height: 60px; overflow: hidden; border-radius: 6px; background: linear-gradient(145deg, #f3b7a2, #e67fab 56%, #7c5272); }
+.background-art::before, .background-art::after { position: absolute; content: ""; }
+.background-art::before { bottom: -24px; left: 28%; width: 44%; height: 80px; border-radius: 50% 50% 0 0; background: rgba(255,255,255,.5); }
+.background-art::after { top: 9px; right: 12px; width: 17px; height: 17px; border-radius: 50%; background: #fff1c2; }
+.background-art--sunset { background: linear-gradient(#99b9dc 0%, #f5b093 58%, #905875 100%); }
+.background-art--sunset::before { bottom: 13px; left: 55%; width: 20px; height: 20px; border-radius: 50%; background: #ffe6aa; box-shadow: 0 0 13px rgba(255,230,170,.7); }
+.background-art--sunset::after { top: auto; right: 0; bottom: 0; left: 0; width: 100%; height: 17px; border-radius: 50% 50% 0 0; background: #73506c; }
+.background-art--starlight { background: linear-gradient(145deg, #172746, #514c86 70%, #bd83b2); }
+.background-art--starlight::before { bottom: 8px; left: 24%; width: 15px; height: 15px; border-radius: 50%; background: #f8edcf; box-shadow: 0 0 0 5px rgba(248,237,207,.12), 30px -24px 0 -6px #fff, 67px -8px 0 -6px #fff, 103px -31px 0 -6px #fff; }
+.background-art--starlight::after { top: 12px; right: 12px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: -37px 21px 0 #fff, -67px -2px 0 #fff; }
+.background-art--comic { background: repeating-conic-gradient(from 8deg at 50% 55%, #ffe14b 0 9deg, #fff5bf 9deg 15deg); }
+.background-art--comic::before { bottom: -14px; left: 34%; width: 32%; height: 66px; border: 2px solid #28252b; border-radius: 50% 50% 0 0; background: linear-gradient(145deg, #f4b9ab, #927d99 65%, #efd4b0); }
+.background-art--comic::after { top: 5px; right: 5px; width: auto; height: auto; border-radius: 3px; background: #ee4b4e; color: white; content: "POW!"; font-size: 8px; font-weight: 900; padding: 2px 4px; transform: rotate(8deg); }
+.background-art--matcha { background: linear-gradient(145deg, #dce9c8, #a5c89b 55%, #738e6c); }
+.background-art--matcha::before { bottom: -28px; left: 30%; width: 40%; height: 82px; border-radius: 50% 50% 0 0; background: #ecddbd; }
+.background-art--matcha::after { top: 8px; right: 13px; width: 14px; height: 23px; border-radius: 100% 0 100% 0; background: #617e5d; transform: rotate(30deg); }
+.background-art--original { background: repeating-linear-gradient(135deg, #eeeae1 0 8px, #d6d2c9 8px 10px); }
+.background-art--original::before { inset: 11px 25%; width: auto; height: auto; border: 1px solid #b4b0a7; border-radius: 4px; background: rgba(255,255,255,.55); }
+.background-art--original::after { top: 20px; right: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: #b4b0a7; }
 
 .frame-tile { padding: 6px; }
 .frame-tile .option-name { margin-top: 6px; }

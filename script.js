@@ -4,7 +4,15 @@ const canvas = $('c');
 const context = canvas.getContext('2d');
 const stage = $('stage');
 const result = $('result');
+const cameraCanvas = $('cameraCanvas');
+const cameraContext = cameraCanvas.getContext('2d');
+const subjectCanvas = document.createElement('canvas');
+const subjectContext = subjectCanvas.getContext('2d');
 let shots = [];
+let segmentation = null;
+let segmentationInitialization = null;
+let segmentationTask = null;
+let cameraProcessing = false;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -15,6 +23,15 @@ const filters = {
   film: { name: 'Film roll', css: 'sepia(.35) contrast(1.08) saturate(.82)' },
   mono: { name: 'B&W', css: 'grayscale(1) contrast(1.08)' },
   ice: { name: 'Ice pop', css: 'hue-rotate(10deg) saturate(.92) contrast(1.02)' }
+};
+
+const cameraBackgrounds = {
+  original: { name: 'Latar asli' },
+  pink: { name: 'Pink studio' },
+  sunset: { name: 'Sunset' },
+  starlight: { name: 'Starlight' },
+  comic: { name: 'Comic' },
+  matcha: { name: 'Matcha' }
 };
 
 const frames = {
@@ -38,6 +55,264 @@ function selected(name) {
   return document.querySelector(`input[name="${name}"]:checked`).value;
 }
 
+function drawCameraBackground(target, name, width, height) {
+  if (name === 'original') {
+    target.fillStyle = '#252722';
+    target.fillRect(0, 0, width, height);
+    return;
+  }
+
+  const gradient = target.createLinearGradient(0, 0, width * .2, height);
+  if (name === 'sunset') {
+    gradient.addColorStop(0, '#718bb8');
+    gradient.addColorStop(.52, '#e9a2a0');
+    gradient.addColorStop(1, '#f5c18e');
+    target.fillStyle = gradient;
+    target.fillRect(0, 0, width, height);
+    target.fillStyle = 'rgba(255, 232, 183, .95)';
+    target.beginPath();
+    target.arc(width * .76, height * .3, height * .105, 0, Math.PI * 2);
+    target.fill();
+    target.fillStyle = '#9c7188';
+    target.beginPath();
+    target.moveTo(0, height * .78);
+    target.quadraticCurveTo(width * .24, height * .51, width * .48, height * .78);
+    target.quadraticCurveTo(width * .78, height * .54, width, height * .77);
+    target.lineTo(width, height);
+    target.lineTo(0, height);
+    target.fill();
+    target.fillStyle = 'rgba(73, 72, 99, .52)';
+    target.fillRect(0, height * .9, width, height * .1);
+    return;
+  }
+
+  if (name === 'starlight') {
+    gradient.addColorStop(0, '#111a35');
+    gradient.addColorStop(.62, '#353a70');
+    gradient.addColorStop(1, '#8d648f');
+    target.fillStyle = gradient;
+    target.fillRect(0, 0, width, height);
+    target.fillStyle = '#fff0ce';
+    target.beginPath();
+    target.arc(width * .78, height * .2, height * .065, 0, Math.PI * 2);
+    target.fill();
+    target.fillStyle = '#4e426d';
+    target.beginPath();
+    target.arc(width * .81, height * .18, height * .06, 0, Math.PI * 2);
+    target.fill();
+    for (let i = 0; i < 55; i++) {
+      const x = ((i * 97 + 31) % 593) / 600 * width;
+      const y = ((i * 67 + 19) % 218) / 450 * height;
+      target.fillStyle = i % 4 === 0 ? '#ffd98b' : 'rgba(255,255,255,.85)';
+      target.beginPath();
+      target.arc(x, y, i % 5 === 0 ? 2.5 : 1.2, 0, Math.PI * 2);
+      target.fill();
+    }
+    target.fillStyle = '#242c4f';
+    target.beginPath();
+    target.moveTo(0, height * .87);
+    target.quadraticCurveTo(width * .33, height * .7, width * .57, height * .88);
+    target.quadraticCurveTo(width * .82, height * .68, width, height * .84);
+    target.lineTo(width, height);
+    target.lineTo(0, height);
+    target.fill();
+    return;
+  }
+
+  if (name === 'comic') {
+    gradient.addColorStop(0, '#fff3a6');
+    gradient.addColorStop(1, '#ffc942');
+    target.fillStyle = gradient;
+    target.fillRect(0, 0, width, height);
+    target.save();
+    target.translate(width * .5, height * .44);
+    for (let ray = 0; ray < 28; ray++) {
+      target.rotate(Math.PI / 14);
+      target.fillStyle = ray % 2 ? 'rgba(255,255,255,.52)' : 'rgba(239,75,73,.12)';
+      target.beginPath();
+      target.moveTo(-width * .055, -height * .06);
+      target.lineTo(width * .09, -height * .06);
+      target.lineTo(width * .55, -height * .62);
+      target.lineTo(width * .28, -height * .53);
+      target.closePath();
+      target.fill();
+    }
+    target.restore();
+    for (let row = 0; row < height; row += 18) {
+      for (let column = 0; column < width; column += 18) {
+        if ((row / 18 + column / 18) % 2 === 0) {
+          target.fillStyle = 'rgba(38,35,41,.17)';
+          target.beginPath();
+          target.arc(column + 3, row + 3, 1.4, 0, Math.PI * 2);
+          target.fill();
+        }
+      }
+    }
+    return;
+  }
+
+  if (name === 'matcha') {
+    gradient.addColorStop(0, '#dce9c8');
+    gradient.addColorStop(.62, '#a5c89b');
+    gradient.addColorStop(1, '#738e6c');
+    target.fillStyle = gradient;
+    target.fillRect(0, 0, width, height);
+    target.fillStyle = 'rgba(246, 239, 213, .82)';
+    target.beginPath();
+    target.ellipse(width * .5, height * .56, width * .31, height * .49, 0, 0, Math.PI * 2);
+    target.fill();
+    for (let i = 0; i < 10; i++) {
+      const x = i % 2 === 0 ? width * .08 : width * .92;
+      const y = height * (.12 + i * .085);
+      target.save();
+      target.translate(x, y);
+      target.rotate(i % 2 === 0 ? -.5 : .5);
+      target.fillStyle = i % 2 === 0 ? '#688b67' : '#7fa77a';
+      target.beginPath();
+      target.ellipse(0, 0, 13, 30, 0, 0, Math.PI * 2);
+      target.fill();
+      target.restore();
+    }
+    return;
+  }
+
+  gradient.addColorStop(0, '#ffe0ec');
+  gradient.addColorStop(.58, '#f6b1d0');
+  gradient.addColorStop(1, '#e58ab6');
+  target.fillStyle = gradient;
+  target.fillRect(0, 0, width, height);
+  target.fillStyle = 'rgba(255,255,255,.28)';
+  for (let row = 15; row < height; row += 42) {
+    for (let column = 15; column < width; column += 42) {
+      target.beginPath();
+      target.arc(column, row, 2, 0, Math.PI * 2);
+      target.fill();
+    }
+  }
+  target.fillStyle = 'rgba(255,248,248,.45)';
+  target.beginPath();
+  target.ellipse(width * .5, height * .57, width * .32, height * .56, 0, 0, Math.PI * 2);
+  target.fill();
+  target.fillStyle = 'rgba(255,255,255,.32)';
+  target.fillRect(0, height * .88, width, height * .12);
+}
+
+function drawCover(target, image, width, height) {
+  const sourceWidth = image.videoWidth || image.naturalWidth || image.width;
+  const sourceHeight = image.videoHeight || image.naturalHeight || image.height;
+  const scale = Math.max(width / sourceWidth, height / sourceHeight);
+  const imageWidth = sourceWidth * scale;
+  const imageHeight = sourceHeight * scale;
+  target.drawImage(image, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
+}
+
+function renderVirtualBackground(results) {
+  if (!cameraProcessing || selected('cameraBackground') === 'original') return;
+
+  const width = cameraCanvas.width = 600;
+  const height = cameraCanvas.height = 450;
+  subjectCanvas.width = width;
+  subjectCanvas.height = height;
+  drawCameraBackground(cameraContext, selected('cameraBackground'), width, height);
+
+  subjectContext.clearRect(0, 0, width, height);
+  drawCover(subjectContext, results.image, width, height);
+  subjectContext.globalCompositeOperation = 'destination-in';
+  drawCover(subjectContext, results.segmentationMask, width, height);
+  subjectContext.globalCompositeOperation = 'source-over';
+
+  cameraContext.save();
+  cameraContext.translate(width, 0);
+  cameraContext.scale(-1, 1);
+  cameraContext.filter = filters[selected('filter')].css;
+  cameraContext.drawImage(subjectCanvas, 0, 0, width, height);
+  cameraContext.restore();
+}
+
+async function ensureSegmentation() {
+  if (segmentation) return;
+  if (!segmentationInitialization) {
+    segmentationInitialization = (async () => {
+      if (!window.SelfieSegmentation) {
+        throw new Error('Pustaka latar virtual tidak berhasil dimuat. Pastikan perangkat terhubung ke internet.');
+      }
+
+      const baseUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/';
+      const instance = new window.SelfieSegmentation({ locateFile: file => `${baseUrl}${file}` });
+      instance.setOptions({ modelSelection: 1 });
+      instance.onResults(renderVirtualBackground);
+      await instance.initialize();
+      segmentation = instance;
+    })();
+  }
+
+  try {
+    await segmentationInitialization;
+  } catch (error) {
+    segmentationInitialization = null;
+    throw error;
+  }
+}
+
+async function processCameraFrame() {
+  if (!cameraProcessing || !segmentation || video.readyState < 2) return false;
+
+  try {
+    segmentationTask = segmentation.send({ image: video });
+    await segmentationTask;
+  } catch (error) {
+    if (cameraProcessing) {
+      disableVirtualBackground(error, 'Pemrosesan latar virtual terhenti. Kamera kembali memakai latar asli.');
+    }
+    return false;
+  } finally {
+    segmentationTask = null;
+  }
+  if (cameraProcessing) requestAnimationFrame(processCameraFrame);
+  return true;
+}
+
+function disableVirtualBackground(error, message) {
+  console.error('Latar virtual gagal diproses:', error);
+  cameraProcessing = false;
+  stage.classList.remove('has-virtual-background');
+  const original = document.querySelector('input[name="cameraBackground"][value="original"]');
+  original.checked = true;
+  $('backgroundSelection').textContent = cameraBackgrounds.original.name;
+  $('msg').textContent = message;
+}
+
+async function updateCameraBackground() {
+  const name = selected('cameraBackground');
+  $('backgroundSelection').textContent = cameraBackgrounds[name].name;
+  if (!video.srcObject) return;
+
+  if (name === 'original') {
+    cameraProcessing = false;
+    stage.classList.remove('has-virtual-background');
+    $('msg').textContent = 'Kamera siap. Latar asli sedang digunakan.';
+    return;
+  }
+
+  $('msg').textContent = `Menyiapkan latar ${cameraBackgrounds[name].name}...`;
+  try {
+    await ensureSegmentation();
+    if (selected('cameraBackground') !== name) return;
+    cameraProcessing = true;
+    stage.classList.add('has-virtual-background');
+    const frameReady = segmentationTask
+      ? await segmentationTask
+      : await processCameraFrame();
+    if (frameReady && cameraProcessing && selected('cameraBackground') === name) {
+      $('msg').textContent = `Kamera siap dengan latar ${cameraBackgrounds[name].name}.`;
+    }
+  } catch (error) {
+    if (selected('cameraBackground') === name) {
+      disableVirtualBackground(error, 'Latar virtual tidak tersedia. Kamera kembali ke latar asli; periksa koneksi internet lalu coba lagi.');
+    }
+  }
+}
+
 function updateFilter() {
   const filter = filters[selected('filter')];
   video.style.filter = filter.css;
@@ -59,6 +334,10 @@ document.querySelectorAll('input[name="frame"]').forEach(option => {
   option.addEventListener('change', updateFrame);
 });
 
+document.querySelectorAll('input[name="cameraBackground"]').forEach(option => {
+  option.addEventListener('change', updateCameraBackground);
+});
+
 $('start').addEventListener('click', async () => {
   const startButton = $('start');
   startButton.disabled = true;
@@ -73,11 +352,19 @@ $('start').addEventListener('click', async () => {
     stage.classList.add('is-live');
     startButton.hidden = true;
     $('shoot').hidden = false;
-    $('msg').textContent = 'Kamera siap. Pilih gaya favoritmu!';
   } catch (error) {
     startButton.disabled = false;
     $('msg').textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera dan buka halaman lewat HTTPS di Chrome atau Safari.';
+    console.error('Kamera tidak dapat dibuka:', error);
+    return;
   }
+
+  if (selected('cameraBackground') === 'original') {
+    $('msg').textContent = 'Kamera siap. Pilih latar dan filter favoritmu!';
+  } else {
+    await updateCameraBackground();
+  }
+  $('shoot').hidden = false;
 });
 
 function grab() {
@@ -85,13 +372,14 @@ function grab() {
   shot.width = 600;
   shot.height = 450;
   const shotContext = shot.getContext('2d');
-  const scale = Math.max(600 / video.videoWidth, 450 / video.videoHeight);
-  const width = video.videoWidth * scale;
-  const height = video.videoHeight * scale;
-
-  shotContext.translate(600, 0);
-  shotContext.scale(-1, 1);
-  shotContext.drawImage(video, (600 - width) / 2, (450 - height) / 2, width, height);
+  if (selected('cameraBackground') !== 'original' && cameraProcessing) {
+    shotContext.drawImage(cameraCanvas, 0, 0, shot.width, shot.height);
+  } else {
+    shotContext.translate(shot.width, 0);
+    shotContext.scale(-1, 1);
+    shotContext.filter = filters[selected('filter')].css;
+    drawCover(shotContext, video, shot.width, shot.height);
+  }
   return shot;
 }
 

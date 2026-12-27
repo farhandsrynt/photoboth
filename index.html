@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>Ruang Foto — Photobooth</title>
-  <link rel="stylesheet" href="style.css?v=photo-frames-3">
+  <link rel="stylesheet" href="style.css?v=photo-background-1">
 </head>
 <body>
   <main class="page">
@@ -61,6 +61,7 @@
 
         <div class="stage" id="stage">
           <video id="v" autoplay playsinline muted aria-label="Pratinjau kamera"></video>
+          <canvas id="cameraCanvas" aria-label="Pratinjau kamera dengan latar virtual"></canvas>
           <div class="camera-placeholder" id="placeholder">
             <span class="placeholder-icon" aria-hidden="true">
               <svg viewBox="0 0 48 48" fill="none">
@@ -79,10 +80,65 @@
         </div>
 
         <div class="editor-panel">
+          <section class="editor-section" aria-labelledby="background-title">
+            <div class="editor-heading">
+              <div>
+                <p class="control-label">01 / PICK YOUR SCENE</p>
+                <h3 id="background-title">Pilih latar kamera</h3>
+              </div>
+              <span class="selection-pill" id="backgroundSelection">Pink studio</span>
+            </div>
+            <p class="frame-hint">Latar diganti langsung di browser. Pastikan wajah dan badan terlihat jelas; koneksi internet diperlukan saat pertama kali memuat efek.</p>
+            <fieldset class="choice-grid background-grid">
+              <legend class="sr-only">Pilih latar belakang kamera</legend>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="pink" checked>
+                <span class="background-tile">
+                  <span class="background-art background-art--pink"></span>
+                  <span class="option-name">Pink studio</span>
+                </span>
+              </label>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="sunset">
+                <span class="background-tile">
+                  <span class="background-art background-art--sunset"></span>
+                  <span class="option-name">Sunset</span>
+                </span>
+              </label>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="starlight">
+                <span class="background-tile">
+                  <span class="background-art background-art--starlight"></span>
+                  <span class="option-name">Starlight</span>
+                </span>
+              </label>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="comic">
+                <span class="background-tile">
+                  <span class="background-art background-art--comic"></span>
+                  <span class="option-name">Comic</span>
+                </span>
+              </label>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="matcha">
+                <span class="background-tile">
+                  <span class="background-art background-art--matcha"></span>
+                  <span class="option-name">Matcha</span>
+                </span>
+              </label>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="original">
+                <span class="background-tile">
+                  <span class="background-art background-art--original"></span>
+                  <span class="option-name">Latar asli</span>
+                </span>
+              </label>
+            </fieldset>
+          </section>
           <section class="editor-section" aria-labelledby="filter-title">
             <div class="editor-heading">
               <div>
-                <p class="control-label">01 / COLOR MOOD</p>
+                <p class="control-label">02 / COLOR MOOD</p>
                 <h3 id="filter-title">Pilih filter</h3>
               </div>
               <span class="selection-pill" id="filterSelection">Natural</span>
@@ -301,6 +357,7 @@
       <span>RUANG FOTO © 2026</span>
     </footer>
   </main>
-  <script src="script.js?v=photo-frames-3"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js"></script>
+  <script defer src="script.js?v=photo-background-1"></script>
 </body>
 </html>
