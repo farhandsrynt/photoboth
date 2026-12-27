@@ -558,9 +558,18 @@ async function ensureSegmentation() {
   if (!segmentationInitialization) {
     segmentationInitialization = (async () => {
       if (!window.SelfieSegmentation) {
-        throw new Error('Pustaka latar virtual tidak berhasil dimuat. Pastikan perangkat terhubung ke internet.');
+        const library = document.createElement('script');
+        library.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js';
+        library.async = true;
+        const loaded = new Promise((resolve, reject) => {
+          library.onload = resolve;
+          library.onerror = () => reject(new Error('Pustaka latar virtual tidak berhasil dimuat. Pastikan perangkat terhubung ke internet.'));
+        });
+        document.head.append(library);
+        await loaded;
       }
 
+      if (!window.SelfieSegmentation) throw new Error('Pustaka latar virtual tidak tersedia setelah dimuat.');
       const baseUrl = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/';
       const instance = new window.SelfieSegmentation({ locateFile: file => `${baseUrl}${file}` });
       instance.setOptions({ modelSelection: 1 });
@@ -683,6 +692,10 @@ $('start').addEventListener('click', async () => {
   $('msg').textContent = 'Menghubungkan kamera...';
 
   try {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Akses kamera memerlukan HTTPS. Buka situs GitHub Pages dengan alamat https://.');
+    }
+
     video.srcObject = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'user', width: { ideal: 1280 } },
       audio: false
@@ -692,8 +705,19 @@ $('start').addEventListener('click', async () => {
     startButton.hidden = true;
     $('shoot').hidden = false;
   } catch (error) {
+    video.srcObject?.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    stage.classList.remove('is-live', 'has-virtual-background');
+    $('shoot').hidden = true;
     startButton.disabled = false;
-    $('msg').textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera dan buka halaman lewat HTTPS di Chrome atau Safari.';
+    const cameraErrors = {
+      NotAllowedError: 'Izin kamera ditolak. Aktifkan izin kamera untuk situs ini di pengaturan browser, lalu coba lagi.',
+      NotFoundError: 'Kamera tidak ditemukan. Sambungkan atau aktifkan kamera, lalu coba lagi.',
+      NotReadableError: 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut, lalu coba lagi.',
+      OverconstrainedError: 'Kamera tidak mendukung pengaturan ini. Periksa kamera yang aktif, lalu coba lagi.',
+      AbortError: 'Kamera gagal dimulai. Coba lagi atau muat ulang halaman.'
+    };
+    $('msg').textContent = cameraErrors[error?.name] || error.message || 'Kamera tidak bisa dibuka. Periksa izin kamera browser dan coba lagi.';
     console.error('Kamera tidak dapat dibuka:', error);
     return;
   }
