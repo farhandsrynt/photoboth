@@ -14,14 +14,31 @@
 * { box-sizing: border-box; }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 12% 20%, rgba(255, 255, 255, .8), transparent 33%),
-    var(--paper);
+    radial-gradient(ellipse at 12% 18%, rgba(255, 255, 255, .82), transparent 31%),
+    radial-gradient(ellipse at 88% 70%, rgba(255, 255, 255, .58), transparent 30%),
+    repeating-linear-gradient(90deg, #f9dfe6 0 18px, #fff5f5 18px 38px);
   font: 15px/1.5 "DM Sans", "Segoe UI", sans-serif;
+}
+
+body::after {
+  position: fixed;
+  z-index: -1;
+  right: 2%;
+  bottom: 8%;
+  color: rgba(210, 91, 126, .3);
+  content: "♡  ✦  ♡";
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 58px);
+  letter-spacing: .12em;
+  pointer-events: none;
+  transform: rotate(-12deg);
 }
 
 button, select { font: inherit; }
