@@ -8,11 +8,16 @@ const cameraCanvas = $('cameraCanvas');
 const cameraContext = cameraCanvas.getContext('2d');
 const subjectCanvas = document.createElement('canvas');
 const subjectContext = subjectCanvas.getContext('2d');
+const maskCheckCanvas = document.createElement('canvas');
+maskCheckCanvas.width = 24;
+maskCheckCanvas.height = 18;
+const maskCheckContext = maskCheckCanvas.getContext('2d', { willReadFrequently: true });
 let shots = [];
 let segmentation = null;
 let segmentationInitialization = null;
 let segmentationTask = null;
 let cameraProcessing = false;
+let hasDetectedSubject = false;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -209,6 +214,26 @@ function drawCover(target, image, width, height) {
 function renderVirtualBackground(results) {
   if (!cameraProcessing || selected('cameraBackground') === 'original') return;
 
+  maskCheckContext.clearRect(0, 0, maskCheckCanvas.width, maskCheckCanvas.height);
+  maskCheckContext.drawImage(results.segmentationMask, 0, 0, maskCheckCanvas.width, maskCheckCanvas.height);
+  const mask = maskCheckContext.getImageData(0, 0, maskCheckCanvas.width, maskCheckCanvas.height).data;
+  let foregroundPixels = 0;
+  for (let i = 0; i < mask.length; i += 4) {
+    if (mask[i] > 128) foregroundPixels++;
+  }
+
+  const detected = foregroundPixels >= 9;
+  if (!detected) {
+    stage.classList.remove('has-virtual-background');
+    if (hasDetectedSubject) {
+      $('msg').textContent = 'Orang belum terdeteksi. Hadap kamera, pastikan wajah dan badan terlihat, serta tambah pencahayaan; kamera asli tetap ditampilkan.';
+    }
+    hasDetectedSubject = false;
+    return;
+  }
+
+  const wasDetected = hasDetectedSubject;
+  hasDetectedSubject = true;
   const width = cameraCanvas.width = 600;
   const height = cameraCanvas.height = 450;
   subjectCanvas.width = width;
@@ -227,6 +252,10 @@ function renderVirtualBackground(results) {
   cameraContext.filter = filters[selected('filter')].css;
   cameraContext.drawImage(subjectCanvas, 0, 0, width, height);
   cameraContext.restore();
+  stage.classList.add('has-virtual-background');
+  if (!wasDetected && $('msg').textContent.includes('Orang belum terdeteksi')) {
+    $('msg').textContent = `Subjek terdeteksi. Latar ${cameraBackgrounds[selected('cameraBackground')].name} sudah aktif.`;
+  }
 }
 
 async function ensureSegmentation() {
@@ -289,6 +318,7 @@ async function updateCameraBackground() {
 
   if (name === 'original') {
     cameraProcessing = false;
+    hasDetectedSubject = false;
     stage.classList.remove('has-virtual-background');
     $('msg').textContent = 'Kamera siap. Latar asli sedang digunakan.';
     return;
@@ -299,12 +329,13 @@ async function updateCameraBackground() {
     await ensureSegmentation();
     if (selected('cameraBackground') !== name) return;
     cameraProcessing = true;
-    stage.classList.add('has-virtual-background');
     const frameReady = segmentationTask
       ? await segmentationTask
       : await processCameraFrame();
     if (frameReady && cameraProcessing && selected('cameraBackground') === name) {
-      $('msg').textContent = `Kamera siap dengan latar ${cameraBackgrounds[name].name}.`;
+      $('msg').textContent = hasDetectedSubject
+        ? `Kamera siap dengan latar ${cameraBackgrounds[name].name}.`
+        : 'Orang belum terdeteksi. Pastikan wajah dan badan terlihat serta pencahayaan cukup; kamera asli tetap ditampilkan.';
     }
   } catch (error) {
     if (selected('cameraBackground') === name) {
@@ -372,7 +403,7 @@ function grab() {
   shot.width = 600;
   shot.height = 450;
   const shotContext = shot.getContext('2d');
-  if (selected('cameraBackground') !== 'original' && cameraProcessing) {
+  if (selected('cameraBackground') !== 'original' && cameraProcessing && hasDetectedSubject) {
     shotContext.drawImage(cameraCanvas, 0, 0, shot.width, shot.height);
   } else {
     shotContext.translate(shot.width, 0);
