@@ -711,15 +711,7 @@ async function refreshCameraDevices() {
   }
 }
 
-function preferredCamera(devices, currentDeviceId) {
-  const isVirtual = device => /virtual|obs|droidcam|iriun|phone link|continuity|snap camera/i.test(device.label);
-  const physicalDevices = devices.filter(device => !isVirtual(device));
-  const builtIn = physicalDevices.find(device => /integrated|built.?in|internal|facetime|webcam/i.test(device.label));
-  const preferred = builtIn || physicalDevices[0];
-  return preferred && preferred.deviceId !== currentDeviceId ? preferred : null;
-}
-
-async function switchCamera(deviceId, { automatic = false, refreshBackground = true } = {}) {
+async function switchCamera(deviceId) {
   const select = $('cameraDevice');
   const previousStream = video.srcObject;
   const previousDeviceId = previousStream?.getVideoTracks()[0]?.getSettings().deviceId;
@@ -730,34 +722,52 @@ async function switchCamera(deviceId, { automatic = false, refreshBackground = t
   cameraProcessing = false;
   stage.classList.remove('has-virtual-background');
   const pendingTask = segmentationTask;
-  if (pendingTask) await pendingTask;
-
+  let previousStopped = false;
   let nextStream;
   try {
+    if (pendingTask) await pendingTask;
+    previousStream.getTracks().forEach(track => track.stop());
+    previousStopped = true;
+    video.srcObject = null;
+    stage.classList.remove('is-live', 'has-virtual-background');
     nextStream = await navigator.mediaDevices.getUserMedia({
       video: { deviceId: { exact: deviceId }, width: { ideal: 1280 } },
       audio: false
     });
     video.srcObject = nextStream;
     await video.play();
-    previousStream.getTracks().forEach(track => track.stop());
+    stage.classList.add('is-live');
     await refreshCameraDevices();
-    if (refreshBackground) await updateCameraBackground();
-    else $('msg').textContent = 'Kamera siap. Pilih latar dan filter favoritmu!';
+    await updateCameraBackground();
     return true;
   } catch (error) {
     nextStream?.getTracks().forEach(track => track.stop());
-    video.srcObject = previousStream;
-    try {
-      await video.play();
-    } catch (restoreError) {
-      console.error('Kamera sebelumnya tidak dapat dipulihkan:', restoreError);
+    video.srcObject = previousStopped ? null : previousStream;
+    if (previousStopped && previousDeviceId) {
+      try {
+        const restoredStream = await navigator.mediaDevices.getUserMedia({
+          video: { deviceId: { exact: previousDeviceId }, width: { ideal: 1280 } },
+          audio: false
+        });
+        video.srcObject = restoredStream;
+        await video.play();
+        stage.classList.add('is-live');
+      } catch (restoreError) {
+        console.error('Kamera sebelumnya tidak dapat dipulihkan:', restoreError);
+      }
     }
     await refreshCameraDevices();
     select.value = previousDeviceId || '';
-    $('msg').textContent = automatic
-      ? 'Kamera bawaan tidak dapat dipilih otomatis. Pilih perangkat kamera dari daftar.'
-      : `Tidak dapat mengganti kamera. Kamera sebelumnya tetap dipilih. ${cameraErrorMessage(error)}`;
+    if (video.srcObject && selected('cameraBackground') !== 'original') await updateCameraBackground();
+    $('msg').textContent = video.srcObject
+      ? `Tidak dapat mengganti kamera. Kamera sebelumnya tetap dipilih. ${cameraErrorMessage(error)}`
+      : `Kamera tidak dapat dibuka. ${cameraErrorMessage(error)}`;
+    if (!video.srcObject) {
+      stage.classList.remove('is-live', 'has-virtual-background');
+      $('start').hidden = false;
+      $('start').disabled = false;
+      $('shoot').hidden = true;
+    }
     console.error('Perangkat kamera tidak dapat diganti:', error);
     return false;
   }
@@ -801,10 +811,7 @@ $('start').addEventListener('click', async () => {
     stage.classList.add('is-live');
     startButton.hidden = true;
     $('shoot').hidden = false;
-    const devices = await refreshCameraDevices();
-    const currentDeviceId = video.srcObject.getVideoTracks()[0]?.getSettings().deviceId;
-    const preferred = preferredCamera(devices, currentDeviceId);
-    if (preferred) await switchCamera(preferred.deviceId, { automatic: true, refreshBackground: false });
+    await refreshCameraDevices();
   } catch (error) {
     video.srcObject?.getTracks().forEach(track => track.stop());
     video.srcObject = null;
