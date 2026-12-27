@@ -6,8 +6,14 @@ const stage = $('stage');
 const result = $('result');
 const cameraCanvas = $('cameraCanvas');
 const cameraContext = cameraCanvas.getContext('2d');
+const cameraInputCanvas = document.createElement('canvas');
+cameraInputCanvas.width = 600;
+cameraInputCanvas.height = 450;
+const cameraInputContext = cameraInputCanvas.getContext('2d');
 const subjectCanvas = document.createElement('canvas');
 const subjectContext = subjectCanvas.getContext('2d');
+const smoothMaskCanvas = document.createElement('canvas');
+const smoothMaskContext = smoothMaskCanvas.getContext('2d');
 const maskCheckCanvas = document.createElement('canvas');
 maskCheckCanvas.width = 24;
 maskCheckCanvas.height = 18;
@@ -32,6 +38,8 @@ const filters = {
 
 const cameraBackgrounds = {
   original: { name: 'Latar asli' },
+  velvet: { name: 'Red velvet' },
+  retro: { name: 'Retro picnic' },
   pink: { name: 'Pink studio' },
   sunset: { name: 'Sunset' },
   starlight: { name: 'Starlight' },
@@ -60,6 +68,62 @@ function selected(name) {
   return document.querySelector(`input[name="${name}"]:checked`).value;
 }
 
+function targetRoundedRectPath(target, x, y, width, height, radius) {
+  target.beginPath();
+  target.moveTo(x + radius, y);
+  target.lineTo(x + width - radius, y);
+  target.quadraticCurveTo(x + width, y, x + width, y + radius);
+  target.lineTo(x + width, y + height - radius);
+  target.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  target.lineTo(x + radius, y + height);
+  target.quadraticCurveTo(x, y + height, x, y + height - radius);
+  target.lineTo(x, y + radius);
+  target.quadraticCurveTo(x, y, x + radius, y);
+  target.closePath();
+}
+
+function drawVintageCamera(target, x, y, scale) {
+  target.save();
+  target.translate(x, y);
+  target.scale(scale, scale);
+  target.fillStyle = 'rgba(42, 28, 28, .28)';
+  target.beginPath();
+  target.ellipse(0, 29, 54, 10, 0, 0, Math.PI * 2);
+  target.fill();
+  target.fillStyle = '#f4dfbd';
+  target.strokeStyle = '#513b37';
+  target.lineWidth = 4;
+  targetRoundedRectPath(target, -48, -17, 96, 56, 10);
+  target.fill();
+  target.stroke();
+  target.fillStyle = '#b74a45';
+  targetRoundedRectPath(target, -35, -29, 29, 14, 4);
+  target.fill();
+  target.stroke();
+  target.fillStyle = '#d9b676';
+  target.fillRect(-19, -10, 17, 7);
+  target.fillStyle = '#54717a';
+  target.beginPath();
+  target.arc(8, 10, 23, 0, Math.PI * 2);
+  target.fill();
+  target.strokeStyle = '#513b37';
+  target.lineWidth = 6;
+  target.stroke();
+  target.fillStyle = '#172c38';
+  target.beginPath();
+  target.arc(8, 10, 13, 0, Math.PI * 2);
+  target.fill();
+  target.fillStyle = 'rgba(255,255,255,.7)';
+  target.beginPath();
+  target.arc(3, 4, 4, 0, Math.PI * 2);
+  target.fill();
+  target.fillStyle = '#c24743';
+  target.beginPath();
+  target.arc(35, -5, 4, 0, Math.PI * 2);
+  target.fill();
+  target.restore();
+}
+
 function drawCameraBackground(target, name, width, height) {
   if (name === 'original') {
     target.fillStyle = '#252722';
@@ -68,6 +132,69 @@ function drawCameraBackground(target, name, width, height) {
   }
 
   const gradient = target.createLinearGradient(0, 0, width * .2, height);
+  if (name === 'velvet') {
+    gradient.addColorStop(0, '#1e0717');
+    gradient.addColorStop(.5, '#6f1024');
+    gradient.addColorStop(1, '#240718');
+    target.fillStyle = gradient;
+    target.fillRect(0, 0, width, height);
+
+    for (let fold = 0; fold < 13; fold++) {
+      const x = fold * width / 12;
+      const foldGradient = target.createLinearGradient(x - 24, 0, x + 28, 0);
+      foldGradient.addColorStop(0, 'rgba(24,3,16,.42)');
+      foldGradient.addColorStop(.36, 'rgba(243,74,89,.15)');
+      foldGradient.addColorStop(.7, 'rgba(248,95,104,.4)');
+      foldGradient.addColorStop(1, 'rgba(28,4,17,.5)');
+      target.fillStyle = foldGradient;
+      target.beginPath();
+      target.moveTo(x - 35, 0);
+      target.quadraticCurveTo(x - 10, height * .44, x - 37, height);
+      target.lineTo(x + 8, height);
+      target.quadraticCurveTo(x + 43, height * .42, x + 8, 0);
+      target.closePath();
+      target.fill();
+    }
+
+    target.fillStyle = '#e4b65e';
+    target.fillRect(0, 8, width, 8);
+    target.fillStyle = '#551328';
+    target.fillRect(0, 17, width, 7);
+    target.fillStyle = 'rgba(255, 219, 143, .88)';
+    for (let bulb = 0; bulb < 9; bulb++) {
+      const x = 40 + bulb * 65;
+      target.beginPath();
+      target.arc(x, 36 + (bulb % 2) * 5, 3.5, 0, Math.PI * 2);
+      target.fill();
+    }
+
+    target.fillStyle = 'rgba(23, 5, 16, .38)';
+    target.fillRect(0, height * .9, width, height * .1);
+    return;
+  }
+
+  if (name === 'retro') {
+    const tile = 50;
+    for (let row = 0; row < height; row += tile) {
+      for (let column = 0; column < width; column += tile) {
+        target.fillStyle = ((row / tile + column / tile) % 2 === 0) ? '#fff3da' : '#c94349';
+        target.fillRect(column, row, tile, tile);
+      }
+    }
+    target.fillStyle = 'rgba(255, 245, 220, .4)';
+    target.fillRect(0, 0, width, height);
+    target.fillStyle = 'rgba(92, 47, 42, .48)';
+    target.fillRect(0, height * .86, width, height * .14);
+    target.fillStyle = '#f3ddba';
+    target.fillRect(0, height * .84, width, 5);
+    drawVintageCamera(target, width * .84, height * .78, .78);
+    target.fillStyle = '#6e3735';
+    target.textAlign = 'left';
+    target.font = '700 13px Georgia, serif';
+    target.fillText('say cheese!', 20, height - 17);
+    return;
+  }
+
   if (name === 'sunset') {
     gradient.addColorStop(0, '#718bb8');
     gradient.addColorStop(.52, '#e9a2a0');
@@ -202,6 +329,168 @@ function drawCameraBackground(target, name, width, height) {
   target.fillRect(0, height * .88, width, height * .12);
 }
 
+function drawStickerHeart(target, x, y, size, color) {
+  target.save();
+  target.translate(x, y);
+  target.scale(size / 20, size / 20);
+  target.beginPath();
+  target.moveTo(0, 9);
+  target.bezierCurveTo(-20, -3, -10, -15, 0, -6);
+  target.bezierCurveTo(10, -15, 20, -3, 0, 9);
+  target.closePath();
+  target.fillStyle = color;
+  target.fill();
+  target.restore();
+}
+
+function drawStickerSparkle(target, x, y, size, color) {
+  target.save();
+  target.translate(x, y);
+  target.beginPath();
+  target.moveTo(0, -size);
+  target.quadraticCurveTo(size * .14, -size * .14, size, 0);
+  target.quadraticCurveTo(size * .14, size * .14, 0, size);
+  target.quadraticCurveTo(-size * .14, size * .14, -size, 0);
+  target.quadraticCurveTo(-size * .14, -size * .14, 0, -size);
+  target.closePath();
+  target.fillStyle = color;
+  target.fill();
+  target.restore();
+}
+
+function drawPhotoSticker(target, name) {
+  target.save();
+  target.lineJoin = 'round';
+  if (name === 'kitty') {
+    for (const side of [-1, 1]) {
+      target.beginPath();
+      target.moveTo(300 + side * 20, 120);
+      target.lineTo(300 + side * 78, 37);
+      target.lineTo(300 + side * 88, 134);
+      target.closePath();
+      target.fillStyle = '#fff8f4';
+      target.strokeStyle = '#a54572';
+      target.lineWidth = 7;
+      target.fill();
+      target.stroke();
+      target.beginPath();
+      target.moveTo(300 + side * 38, 112);
+      target.lineTo(300 + side * 73, 62);
+      target.lineTo(300 + side * 77, 118);
+      target.closePath();
+      target.fillStyle = '#f3a0bd';
+      target.fill();
+    }
+    drawBowOn(target, 300, 116, 30, '#e25b8f');
+  } else if (name === 'glasses') {
+    target.fillStyle = 'rgba(58, 42, 99, .84)';
+    target.strokeStyle = '#fff5dc';
+    target.lineWidth = 8;
+    for (const x of [244, 356]) {
+      targetRoundedRectPath(target, x - 43, 128, 86, 59, 19);
+      target.fill();
+      target.stroke();
+    }
+    target.strokeStyle = '#452d68';
+    target.lineWidth = 6;
+    for (const x of [244, 356]) {
+      targetRoundedRectPath(target, x - 43, 128, 86, 59, 19);
+      target.stroke();
+    }
+    target.strokeStyle = '#452d68';
+    target.beginPath();
+    target.moveTo(287, 151);
+    target.quadraticCurveTo(300, 141, 313, 151);
+    target.stroke();
+    target.beginPath();
+    target.moveTo(201, 145);
+    target.lineTo(181, 137);
+    target.moveTo(399, 145);
+    target.lineTo(419, 137);
+    target.stroke();
+    drawStickerSparkle(target, 259, 148, 10, '#fff');
+    drawStickerSparkle(target, 371, 148, 10, '#fff');
+  } else if (name === 'crown') {
+    target.beginPath();
+    target.moveTo(226, 105);
+    target.lineTo(211, 45);
+    target.lineTo(260, 78);
+    target.lineTo(300, 28);
+    target.lineTo(341, 78);
+    target.lineTo(389, 45);
+    target.lineTo(374, 105);
+    target.closePath();
+    target.fillStyle = '#ffd45e';
+    target.strokeStyle = '#fff8eb';
+    target.lineWidth = 9;
+    target.fill();
+    target.stroke();
+    target.strokeStyle = '#b67936';
+    target.lineWidth = 5;
+    target.stroke();
+    target.fillStyle = '#ed739d';
+    for (const x of [247, 300, 353]) {
+      target.beginPath();
+      target.arc(x, 87, 7, 0, Math.PI * 2);
+      target.fill();
+    }
+    target.fillStyle = '#fff4cf';
+    targetRoundedRectPath(target, 225, 98, 150, 18, 5);
+    target.fill();
+    target.strokeStyle = '#b67936';
+    target.lineWidth = 4;
+    target.stroke();
+  } else if (name === 'hearts') {
+    drawStickerHeart(target, 72, 83, 34, '#f16696');
+    drawStickerHeart(target, 528, 77, 26, '#f5bb4f');
+    drawStickerHeart(target, 85, 374, 25, '#f5bb4f');
+    drawStickerHeart(target, 522, 365, 37, '#f16696');
+    drawStickerHeart(target, 160, 56, 16, '#fff8e9');
+    drawStickerHeart(target, 440, 401, 17, '#fff8e9');
+  } else if (name === 'sparkles') {
+    drawStickerSparkle(target, 77, 115, 22, '#ffe17a');
+    drawStickerSparkle(target, 519, 101, 17, '#fff8e9');
+    drawStickerSparkle(target, 88, 365, 14, '#ff88b4');
+    drawStickerSparkle(target, 523, 351, 25, '#9ee8ea');
+    drawStickerSparkle(target, 162, 60, 10, '#fff');
+    drawStickerSparkle(target, 442, 402, 12, '#ffd67e');
+  }
+  target.restore();
+}
+
+function drawBowOn(target, x, y, size, color) {
+  target.save();
+  target.translate(x, y);
+  target.fillStyle = color;
+  target.beginPath();
+  target.moveTo(-2, 0);
+  target.bezierCurveTo(-size, -size * .85, -size, size * .65, -2, 2);
+  target.closePath();
+  target.moveTo(2, 0);
+  target.bezierCurveTo(size, -size * .85, size, size * .65, 2, 2);
+  target.closePath();
+  target.fill();
+  target.beginPath();
+  target.arc(0, 1, size * .16, 0, Math.PI * 2);
+  target.fill();
+  target.restore();
+}
+
+function selectedStickers() {
+  return [...document.querySelectorAll('input[name="sticker"]:checked')].map(option => option.value);
+}
+
+function createStickeredShot(shot, stickers) {
+  if (!stickers.length) return shot;
+  const decorated = document.createElement('canvas');
+  decorated.width = shot.width;
+  decorated.height = shot.height;
+  const stickerContext = decorated.getContext('2d');
+  stickerContext.drawImage(shot, 0, 0);
+  stickers.forEach(sticker => drawPhotoSticker(stickerContext, sticker));
+  return decorated;
+}
+
 function drawCover(target, image, width, height) {
   const sourceWidth = image.videoWidth || image.naturalWidth || image.width;
   const sourceHeight = image.videoHeight || image.naturalHeight || image.height;
@@ -238,18 +527,24 @@ function renderVirtualBackground(results) {
   const height = cameraCanvas.height = 450;
   subjectCanvas.width = width;
   subjectCanvas.height = height;
+  smoothMaskCanvas.width = width;
+  smoothMaskCanvas.height = height;
   drawCameraBackground(cameraContext, selected('cameraBackground'), width, height);
 
   subjectContext.clearRect(0, 0, width, height);
-  drawCover(subjectContext, results.image, width, height);
+  subjectContext.drawImage(results.image, 0, 0, width, height);
+  subjectContext.globalCompositeOperation = 'source-over';
+  smoothMaskContext.clearRect(0, 0, width, height);
+  smoothMaskContext.filter = 'blur(1.4px)';
+  smoothMaskContext.drawImage(results.segmentationMask, 0, 0, width, height);
+  smoothMaskContext.filter = 'none';
   subjectContext.globalCompositeOperation = 'destination-in';
-  drawCover(subjectContext, results.segmentationMask, width, height);
+  subjectContext.drawImage(smoothMaskCanvas, 0, 0, width, height);
   subjectContext.globalCompositeOperation = 'source-over';
 
   cameraContext.save();
   cameraContext.translate(width, 0);
   cameraContext.scale(-1, 1);
-  cameraContext.filter = filters[selected('filter')].css;
   cameraContext.drawImage(subjectCanvas, 0, 0, width, height);
   cameraContext.restore();
   stage.classList.add('has-virtual-background');
@@ -287,7 +582,9 @@ async function processCameraFrame() {
   if (!cameraProcessing || !segmentation || video.readyState < 2) return false;
 
   try {
-    segmentationTask = segmentation.send({ image: video });
+    cameraInputContext.clearRect(0, 0, cameraInputCanvas.width, cameraInputCanvas.height);
+    drawCover(cameraInputContext, video, cameraInputCanvas.width, cameraInputCanvas.height);
+    segmentationTask = segmentation.send({ image: cameraInputCanvas });
     await segmentationTask;
   } catch (error) {
     if (cameraProcessing) {
@@ -347,6 +644,7 @@ async function updateCameraBackground() {
 function updateFilter() {
   const filter = filters[selected('filter')];
   video.style.filter = filter.css;
+  cameraCanvas.style.filter = filter.css;
   $('filterSelection').textContent = filter.name;
   if (shots.length) draw();
 }
@@ -357,12 +655,22 @@ function updateFrame() {
   draw();
 }
 
+function updateStickers() {
+  const count = selectedStickers().length;
+  $('stickerSelection').textContent = count ? `${count} stiker dipilih` : 'Tanpa stiker';
+  if (shots.length) draw();
+}
+
 document.querySelectorAll('input[name="filter"]').forEach(option => {
   option.addEventListener('change', updateFilter);
 });
 
 document.querySelectorAll('input[name="frame"]').forEach(option => {
   option.addEventListener('change', updateFrame);
+});
+
+document.querySelectorAll('input[name="sticker"]').forEach(option => {
+  option.addEventListener('change', updateStickers);
 });
 
 document.querySelectorAll('input[name="cameraBackground"]').forEach(option => {
@@ -1244,15 +1552,22 @@ function draw() {
 
   const frame = frames[selected('frame')];
   const filter = filters[selected('filter')];
-  if (frame.layout === 'heart-strip') drawLoveStrip(filter);
-  else if (frame.layout === 'comic-strip') drawComicStrip(filter);
-  else if (frame.layout === 'manga-strip') drawMangaStrip(filter);
-  else if (frame.layout === 'kawaii-strip') drawKawaiiStrip(filter);
-  else if (frame.layout === 'scrapbook-strip') drawScrapbookStrip(filter);
-  else if (frame.layout === 'halloween-strip') drawHalloweenStrip(filter);
-  else drawClassicStrip(frame, filter);
-  $('dl').href = canvas.toDataURL('image/png');
-  result.hidden = false;
+  const stickers = selectedStickers();
+  const originalShots = shots;
+  shots = originalShots.map(shot => createStickeredShot(shot, stickers));
+  try {
+    if (frame.layout === 'heart-strip') drawLoveStrip(filter);
+    else if (frame.layout === 'comic-strip') drawComicStrip(filter);
+    else if (frame.layout === 'manga-strip') drawMangaStrip(filter);
+    else if (frame.layout === 'kawaii-strip') drawKawaiiStrip(filter);
+    else if (frame.layout === 'scrapbook-strip') drawScrapbookStrip(filter);
+    else if (frame.layout === 'halloween-strip') drawHalloweenStrip(filter);
+    else drawClassicStrip(frame, filter);
+    $('dl').href = canvas.toDataURL('image/png');
+    result.hidden = false;
+  } finally {
+    shots = originalShots;
+  }
 }
 
 $('shoot').addEventListener('click', async () => {

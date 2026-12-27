@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4f1e9">
   <title>Ruang Foto — Photobooth</title>
-  <link rel="stylesheet" href="style.css?v=photo-background-1">
+  <link rel="stylesheet" href="style.css?v=photo-costume-1">
 </head>
 <body>
   <main class="page">
@@ -86,13 +86,27 @@
                 <p class="control-label">01 / PICK YOUR SCENE</p>
                 <h3 id="background-title">Pilih latar kamera</h3>
               </div>
-              <span class="selection-pill" id="backgroundSelection">Pink studio</span>
+              <span class="selection-pill" id="backgroundSelection">Red velvet</span>
             </div>
-            <p class="frame-hint">Latar diganti langsung di browser. Pastikan wajah dan badan terlihat jelas; koneksi internet diperlukan saat pertama kali memuat efek.</p>
+            <p class="frame-hint">Coba tirai merah atau motif gingham retro. Efek bekerja lebih mulus saat wajah dan badan terlihat jelas; internet diperlukan saat pertama kali memuat.</p>
             <fieldset class="choice-grid background-grid">
               <legend class="sr-only">Pilih latar belakang kamera</legend>
               <label class="background-option">
-                <input type="radio" name="cameraBackground" value="pink" checked>
+                <input type="radio" name="cameraBackground" value="velvet" checked>
+                <span class="background-tile">
+                  <span class="background-art background-art--velvet"></span>
+                  <span class="option-name">Red velvet</span>
+                </span>
+              </label>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="retro">
+                <span class="background-tile">
+                  <span class="background-art background-art--retro"></span>
+                  <span class="option-name">Retro picnic</span>
+                </span>
+              </label>
+              <label class="background-option">
+                <input type="radio" name="cameraBackground" value="pink">
                 <span class="background-tile">
                   <span class="background-art background-art--pink"></span>
                   <span class="option-name">Pink studio</span>
@@ -223,10 +237,43 @@
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v11m0 0 4-4m-4 4-4-4M4.5 16v3.5h15V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </div>
+      <section class="editor-section sticker-section" aria-labelledby="sticker-title">
+        <div class="editor-heading">
+          <div>
+            <p class="control-label">03 / COSTUME YOUR SHOTS</p>
+            <h3 id="sticker-title">Tambah stiker ke foto</h3>
+          </div>
+          <span class="selection-pill" id="stickerSelection">Tanpa stiker</span>
+        </div>
+        <p class="frame-hint">Pilih beberapa aksesori sekaligus. Posisikan wajah di tengah agar stiker pas; semuanya ikut tampil di strip dan unduhan.</p>
+        <fieldset class="choice-grid sticker-grid">
+          <legend class="sr-only">Pilih stiker untuk foto</legend>
+          <label class="sticker-option">
+            <input type="checkbox" name="sticker" value="kitty">
+            <span class="sticker-tile"><span class="sticker-art sticker-art--kitty" aria-hidden="true">⌃</span><span class="option-name">Telinga kucing</span></span>
+          </label>
+          <label class="sticker-option">
+            <input type="checkbox" name="sticker" value="glasses">
+            <span class="sticker-tile"><span class="sticker-art sticker-art--glasses" aria-hidden="true">✿</span><span class="option-name">Kacamata</span></span>
+          </label>
+          <label class="sticker-option">
+            <input type="checkbox" name="sticker" value="crown">
+            <span class="sticker-tile"><span class="sticker-art sticker-art--crown" aria-hidden="true">♛</span><span class="option-name">Mahkota</span></span>
+          </label>
+          <label class="sticker-option">
+            <input type="checkbox" name="sticker" value="hearts">
+            <span class="sticker-tile"><span class="sticker-art sticker-art--hearts" aria-hidden="true">♥</span><span class="option-name">Hati</span></span>
+          </label>
+          <label class="sticker-option">
+            <input type="checkbox" name="sticker" value="sparkles">
+            <span class="sticker-tile"><span class="sticker-art sticker-art--sparkles" aria-hidden="true">✦</span><span class="option-name">Sparkles</span></span>
+          </label>
+        </fieldset>
+      </section>
       <section class="editor-section frame-section result-frames" aria-labelledby="frame-title">
         <div class="editor-heading">
           <div>
-            <p class="control-label">02 / MAKE IT YOURS</p>
+            <p class="control-label">04 / MAKE IT YOURS</p>
             <h3 id="frame-title">Pilih bingkai favorit</h3>
           </div>
           <span class="selection-pill" id="frameSelection">Love hearts</span>
@@ -358,6 +405,6 @@
     </footer>
   </main>
   <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js"></script>
-  <script defer src="script.js?v=photo-background-2"></script>
+  <script defer src="script.js?v=photo-costume-1"></script>
 </body>
 </html>
