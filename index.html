@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>Ruang Foto — Photobooth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Ruang Foto, beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M18 10h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>ruang<span class="brand-light">foto</span></span>
+      </a>
+      <div class="topbar-note"><span class="sparkle" aria-hidden="true">✳</span> Your little photo moment</div>
+    </header>
+
+    <div class="booth-layout">
+      <section class="intro">
+        <p class="eyebrow"><span></span> MINI PHOTO STUDIO</p>
+        <h1>Momen kecil,<br><span>cerita besar.</span></h1>
+        <p class="intro-copy">Atur gayamu, senyum ke kamera, dan bawa pulang strip foto yang jadi kamu banget.</p>
+
+        <div class="steps" aria-label="Cara menggunakan photobooth">
+          <div class="step">
+            <span class="step-number">01</span>
+            <span><strong>Nyalakan kamera</strong><small>Izinkan akses kamera di browser</small></span>
+          </div>
+          <div class="step">
+            <span class="step-number">02</span>
+            <span><strong>Atur gaya & pose</strong><small>Pilih filter favoritmu</small></span>
+          </div>
+          <div class="step">
+            <span class="step-number">03</span>
+            <span><strong>Jepret & simpan</strong><small>Tiga pose, satu photo strip</small></span>
+          </div>
+        </div>
+
+        <div class="privacy-note">
+          <span class="lock-icon" aria-hidden="true">✦</span>
+          <span><strong>Privat, selalu.</strong> Foto diproses langsung di perangkatmu dan tidak diunggah.</span>
+        </div>
+      </section>
+
+      <section class="booth-card" aria-label="Studio photobooth">
+        <div class="card-heading">
+          <div>
+            <p class="card-kicker">THE PHOTO BOOTH</p>
+            <h2>Siap untuk senyum?</h2>
+          </div>
+          <span class="shot-tag"><span class="shot-dot"></span> 3 SHOTS</span>
+        </div>
+
+        <div class="stage" id="stage">
+          <video id="v" autoplay playsinline muted aria-label="Pratinjau kamera"></video>
+          <div class="camera-placeholder" id="placeholder">
+            <span class="placeholder-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <rect x="5" y="12" width="38" height="28" rx="5" stroke="currentColor" stroke-width="2"/>
+                <path d="m15 12 3-5h12l3 5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="24" cy="26" r="8" stroke="currentColor" stroke-width="2"/>
+                <circle cx="24" cy="26" r="3" fill="currentColor"/>
+              </svg>
+            </span>
+            <strong>Ruang fotomu menunggu</strong>
+            <span>Aktifkan kamera untuk mulai</span>
+          </div>
+          <span class="live-badge" id="liveBadge"><span></span> LIVE</span>
+          <div id="count" aria-live="assertive" aria-atomic="true"></div>
+          <span class="stage-caption" aria-hidden="true">SMILE, IT'S YOUR MOMENT</span>
+        </div>
+
+        <div class="controls">
+          <div class="select-control">
+            <label for="filter">FILTER</label>
+            <select id="filter">
+              <option value="none">Natural</option>
+              <option value="grayscale(1)">Monokrom</option>
+              <option value="sepia(.7)">Retro</option>
+            </select>
+          </div>
+          <div class="select-control">
+            <label for="frame">BINGKAI</label>
+            <select id="frame">
+              <option value="#fffdf7">Cream</option>
+              <option value="#111111">Midnight</option>
+              <option value="#ffb3c7">Pink pop</option>
+              <option value="#ffd23f">Sunshine</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="start" class="primary-button" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Nyalakan kamera</span>
+          </button>
+          <button id="shoot" class="primary-button" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></svg>
+            <span>Ambil 3 foto</span>
+          </button>
+        </div>
+        <p id="msg" class="status-message" role="status">Siap? Kamera hanya digunakan di browser ini.</p>
+      </section>
+    </div>
+
+    <section class="result-card" id="result" hidden aria-labelledby="result-title">
+      <div class="result-heading">
+        <div>
+          <p class="card-kicker">YOUR PHOTO STRIP</p>
+          <h2 id="result-title">Momenmu, sudah jadi.</h2>
+        </div>
+        <a class="download-button" id="dl" download="photobooth.png">
+          Unduh foto
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v11m0 0 4-4m-4 4-4-4M4.5 16v3.5h15V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <div class="result-preview"><canvas id="c"></canvas></div>
+      <p class="result-footnote">Simpan hasilnya sebelum menutup halaman.</p>
+    </section>
+
+    <footer class="footer">
+      <span>Made for your good days <span aria-hidden="true">✳</span></span>
+      <span>RUANG FOTO © 2026</span>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
