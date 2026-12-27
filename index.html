@@ -78,24 +78,128 @@
           <span class="stage-caption" aria-hidden="true">SMILE, IT'S YOUR MOMENT</span>
         </div>
 
-        <div class="controls">
-          <div class="select-control">
-            <label for="filter">FILTER</label>
-            <select id="filter">
-              <option value="none">Natural</option>
-              <option value="grayscale(1)">Monokrom</option>
-              <option value="sepia(.7)">Retro</option>
-            </select>
-          </div>
-          <div class="select-control">
-            <label for="frame">BINGKAI</label>
-            <select id="frame">
-              <option value="#fffdf7">Cream</option>
-              <option value="#111111">Midnight</option>
-              <option value="#ffb3c7">Pink pop</option>
-              <option value="#ffd23f">Sunshine</option>
-            </select>
-          </div>
+        <div class="editor-panel">
+          <section class="editor-section" aria-labelledby="filter-title">
+            <div class="editor-heading">
+              <div>
+                <p class="control-label">01 / COLOR MOOD</p>
+                <h3 id="filter-title">Pilih filter</h3>
+              </div>
+              <span class="selection-pill" id="filterSelection">Natural</span>
+            </div>
+            <fieldset class="choice-grid filter-grid">
+              <legend class="sr-only">Pilih filter foto</legend>
+              <label class="filter-option">
+                <input type="radio" name="filter" value="natural" checked>
+                <span class="filter-tile">
+                  <span class="filter-art filter-art--natural"></span>
+                  <span class="option-name">Natural</span>
+                  <span class="option-note">true to you</span>
+                </span>
+              </label>
+              <label class="filter-option">
+                <input type="radio" name="filter" value="glow">
+                <span class="filter-tile">
+                  <span class="filter-art filter-art--glow"></span>
+                  <span class="option-name">Sun glow</span>
+                  <span class="option-note">warm & glowy</span>
+                </span>
+              </label>
+              <label class="filter-option">
+                <input type="radio" name="filter" value="dreamy">
+                <span class="filter-tile">
+                  <span class="filter-art filter-art--dreamy"></span>
+                  <span class="option-name">Dreamy</span>
+                  <span class="option-note">soft focus</span>
+                </span>
+              </label>
+              <label class="filter-option">
+                <input type="radio" name="filter" value="film">
+                <span class="filter-tile">
+                  <span class="filter-art filter-art--film"></span>
+                  <span class="option-name">Film roll</span>
+                  <span class="option-note">a little retro</span>
+                </span>
+              </label>
+              <label class="filter-option">
+                <input type="radio" name="filter" value="mono">
+                <span class="filter-tile">
+                  <span class="filter-art filter-art--mono"></span>
+                  <span class="option-name">B&W</span>
+                  <span class="option-note">classic mood</span>
+                </span>
+              </label>
+              <label class="filter-option">
+                <input type="radio" name="filter" value="ice">
+                <span class="filter-tile">
+                  <span class="filter-art filter-art--ice"></span>
+                  <span class="option-name">Ice pop</span>
+                  <span class="option-note">cool & crisp</span>
+                </span>
+              </label>
+            </fieldset>
+          </section>
+
+          <section class="editor-section frame-section" aria-labelledby="frame-title">
+            <div class="editor-heading">
+              <div>
+                <p class="control-label">02 / YOUR PHOTO STRIP</p>
+                <h3 id="frame-title">Pilih bingkai</h3>
+              </div>
+              <span class="selection-pill" id="frameSelection">Cherry pop</span>
+            </div>
+            <fieldset class="choice-grid frame-grid">
+              <legend class="sr-only">Pilih desain bingkai foto</legend>
+              <label class="frame-option">
+                <input type="radio" name="frame" value="cherry" checked>
+                <span class="frame-tile">
+                  <span class="frame-art frame-art--cherry"></span>
+                  <span class="option-name">Cherry pop</span>
+                  <span class="option-note">sweet & playful</span>
+                </span>
+              </label>
+              <label class="frame-option">
+                <input type="radio" name="frame" value="y2k">
+                <span class="frame-tile">
+                  <span class="frame-art frame-art--y2k"></span>
+                  <span class="option-name">Y2K angel</span>
+                  <span class="option-note">main character</span>
+                </span>
+              </label>
+              <label class="frame-option">
+                <input type="radio" name="frame" value="matcha">
+                <span class="frame-tile">
+                  <span class="frame-art frame-art--matcha"></span>
+                  <span class="option-name">Matcha club</span>
+                  <span class="option-note">soft & earthy</span>
+                </span>
+              </label>
+              <label class="frame-option">
+                <input type="radio" name="frame" value="butter">
+                <span class="frame-tile">
+                  <span class="frame-art frame-art--butter"></span>
+                  <span class="option-name">Butter day</span>
+                  <span class="option-note">sunny side up</span>
+                </span>
+              </label>
+              <label class="frame-option">
+                <input type="radio" name="frame" value="midnight">
+                <span class="frame-tile">
+                  <span class="frame-art frame-art--midnight"></span>
+                  <span class="option-name">After hours</span>
+                  <span class="option-note">late night cutie</span>
+                </span>
+              </label>
+              <label class="frame-option">
+                <input type="radio" name="frame" value="sky">
+                <span class="frame-tile">
+                  <span class="frame-art frame-art--sky"></span>
+                  <span class="option-name">Cloud nine</span>
+                  <span class="option-note">your happy place</span>
+                </span>
+              </label>
+            </fieldset>
+          </section>
         </div>
 
         <div class="action-row">
