@@ -18,6 +18,7 @@ const filters = {
 };
 
 const frames = {
+  love: { name: 'Love hearts', background: '#fff2f5', trim: '#e887a2', ink: '#81394c', accent: '#d95d81', tagline: 'SWEET ON THIS MOMENT', motif: 'heart', layout: 'heart-strip' },
   cherry: { name: 'Cherry pop', background: '#ffe2e8', trim: '#f1788e', ink: '#81394c', accent: '#a33553', tagline: 'SWEET ON THIS MOMENT', motif: 'heart' },
   y2k: { name: 'Y2K angel', background: '#eee8ff', trim: '#9e7bf2', ink: '#493579', accent: '#74cfe2', tagline: 'MAIN CHARACTER ENERGY', motif: 'star' },
   matcha: { name: 'Matcha club', background: '#e5eedb', trim: '#8ca879', ink: '#40583d', accent: '#b8c98c', tagline: 'A LITTLE MOMENT OF JOY', motif: 'flower' },
@@ -153,11 +154,102 @@ function drawMotif(frame, x, y, size) {
   else drawStar(x, y, size * .55, frame.accent);
 }
 
-function draw() {
-  if (!shots.length) return;
+function heartPath(x, y, width, height) {
+  context.beginPath();
+  context.moveTo(x + width * .5, y + height * .94);
+  context.bezierCurveTo(x + width * .33, y + height * .78, x + width * .02, y + height * .55, x + width * .07, y + height * .31);
+  context.bezierCurveTo(x + width * .12, y + height * .08, x + width * .37, y + height * .08, x + width * .5, y + height * .34);
+  context.bezierCurveTo(x + width * .63, y + height * .08, x + width * .88, y + height * .08, x + width * .93, y + height * .31);
+  context.bezierCurveTo(x + width * .98, y + height * .55, x + width * .67, y + height * .78, x + width * .5, y + height * .94);
+  context.closePath();
+}
 
-  const frame = frames[selected('frame')];
-  const filter = filters[selected('filter')];
+function drawHeartPhoto(shot, x, y, width, height, filter, trim) {
+  heartPath(x - 8, y - 8, width + 16, height + 16);
+  context.fillStyle = '#fffaf9';
+  context.fill();
+
+  context.save();
+  heartPath(x, y, width, height);
+  context.clip();
+  context.filter = filter.css;
+  context.drawImage(shot, x, y, width, height);
+  context.restore();
+
+  heartPath(x, y, width, height);
+  context.strokeStyle = trim;
+  context.lineWidth = 3;
+  context.stroke();
+}
+
+function drawLoveStrip(filter) {
+  const frame = frames.love;
+  const stripeWidth = 26;
+  const photoX = 115;
+  const photoWidth = 430;
+  const photoHeight = 385;
+  const photoY = 140;
+  const photoStep = 485;
+  const height = 1705;
+
+  canvas.width = 660;
+  canvas.height = height;
+  context.fillStyle = frame.background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let stripe = 0, x = 0; x < canvas.width; stripe++, x += stripeWidth) {
+    context.fillStyle = stripe % 2 === 0 ? '#f7d4df' : '#fff2f5';
+    context.fillRect(x, 0, stripeWidth, canvas.height);
+  }
+
+  context.fillStyle = 'rgba(255, 251, 251, .86)';
+  context.fillRect(36, 28, canvas.width - 72, canvas.height - 56);
+  context.strokeStyle = '#fff';
+  context.lineWidth = 3;
+  context.setLineDash([2, 8]);
+  context.strokeRect(46, 38, canvas.width - 92, canvas.height - 76);
+  context.setLineDash([]);
+
+  drawHeart(102, 81, 24, '#eb819d');
+  drawHeart(canvas.width - 102, 81, 24, '#eb819d');
+  context.fillStyle = '#81394c';
+  context.textAlign = 'center';
+  context.font = '700 32px "Playfair Display", Georgia, serif';
+  context.fillText('LOVE', canvas.width / 2, 85);
+  context.fillStyle = '#a65b70';
+  context.font = '700 9px system-ui, sans-serif';
+  context.letterSpacing = '2px';
+  context.fillText('A LITTLE PHOTO STORY', canvas.width / 2, 110);
+  context.letterSpacing = '0px';
+
+  shots.forEach((shot, index) => {
+    const y = photoY + index * photoStep;
+    drawHeartPhoto(shot, photoX, y, photoWidth, photoHeight, filter, '#df7792');
+    drawMotif(frames.love, 74, y + photoHeight * .5, 18);
+    drawMotif(frames.love, canvas.width - 74, y + photoHeight * .5, 18);
+    context.fillStyle = '#8d4960';
+    context.textAlign = 'center';
+    context.font = '700 10px system-ui, sans-serif';
+    context.letterSpacing = '2px';
+    context.fillText(['MY FAV PEOPLE', 'LOVE THIS MOMENT', 'BEST DAY EVER'][index], canvas.width / 2, y + photoHeight + 37);
+    context.letterSpacing = '0px';
+  });
+
+  const date = new Date().toLocaleDateString('id-ID', { dateStyle: 'long' });
+  const footerY = canvas.height - 76;
+  drawHeart(112, footerY - 8, 18, '#eb819d');
+  drawHeart(canvas.width - 112, footerY - 8, 18, '#eb819d');
+  context.fillStyle = '#81394c';
+  context.textAlign = 'center';
+  context.font = '700 16px system-ui, sans-serif';
+  context.fillText(date, canvas.width / 2, footerY);
+  context.font = '700 9px system-ui, sans-serif';
+  context.letterSpacing = '1.5px';
+  context.fillText('MADE WITH LOVE  /  RUANG FOTO', canvas.width / 2, footerY + 21);
+  context.letterSpacing = '0px';
+}
+
+function drawClassicStrip(frame, filter) {
   const photoX = 38;
   const photoY = 103;
   const photoWidth = 584;
@@ -215,7 +307,15 @@ function draw() {
   context.letterSpacing = '1.5px';
   context.fillText(frame.tagline, canvas.width / 2, footerY + 22);
   context.letterSpacing = '0px';
+}
 
+function draw() {
+  if (!shots.length) return;
+
+  const frame = frames[selected('frame')];
+  const filter = filters[selected('filter')];
+  if (frame.layout === 'heart-strip') drawLoveStrip(filter);
+  else drawClassicStrip(frame, filter);
   $('dl').href = canvas.toDataURL('image/png');
   result.hidden = false;
 }

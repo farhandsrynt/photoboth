@@ -21,9 +21,9 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 12% 18%, rgba(255, 255, 255, .82), transparent 31%),
-    radial-gradient(ellipse at 88% 70%, rgba(255, 255, 255, .58), transparent 30%),
-    repeating-linear-gradient(90deg, #f9dfe6 0 18px, #fff5f5 18px 38px);
+    radial-gradient(ellipse at 12% 18%, rgba(255, 255, 255, .84), transparent 31%),
+    radial-gradient(ellipse at 88% 70%, rgba(255, 255, 255, .64), transparent 30%),
+    #f4f1e9;
   font: 15px/1.5 "DM Sans", "Segoe UI", sans-serif;
 }
 
@@ -294,6 +294,9 @@ video { width: 100%; height: 100%; display: block; object-fit: cover; transform:
 .frame-art { --frame-bg: #ffe6e9; --frame-accent: #ed7080; --frame-ink: #8f394e; position: relative; display: grid; height: 72px; overflow: hidden; place-items: center; border-radius: 6px; background-color: var(--frame-bg); background-image: radial-gradient(var(--frame-accent) 1px, transparent 1.5px); background-position: 4px 4px; background-size: 13px 13px; }
 .frame-art::before { width: 32%; height: 72%; border: 3px solid var(--frame-accent); background: linear-gradient(145deg, #f2b9a1 0 35%, #8c7380 36% 66%, #efcf9d 67%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); content: ""; }
 .frame-art::after { position: absolute; right: 5px; bottom: 4px; left: 5px; color: var(--frame-ink); content: "✦    ♥    ✦"; font-size: 9px; font-weight: 700; letter-spacing: .2em; text-align: center; }
+.frame-art--love { --frame-bg: #f9dfe6; --frame-accent: #db7292; --frame-ink: #95435d; background-image: repeating-linear-gradient(90deg, #f4cada 0 8px, #fff2f5 8px 17px); }
+.frame-art--love::before { width: 34%; height: 70%; border: 0; background: #fff8f8; box-shadow: 0 0 0 2px #fff8f8; clip-path: polygon(50% 94%, 9% 54%, 5% 34%, 14% 15%, 32% 13%, 50% 35%, 68% 13%, 86% 15%, 95% 34%, 91% 54%); }
+.frame-art--love::after { content: "♥     ♥     ♥"; font-size: 8px; }
 .frame-art--cherry { --frame-bg: #ffe2e8; --frame-accent: #f1788e; --frame-ink: #a33553; }
 .frame-art--y2k { --frame-bg: #eee8ff; --frame-accent: #9e7bf2; --frame-ink: #6644a8; background-image: radial-gradient(ellipse, #c0b0ff 0 2px, transparent 3px), linear-gradient(135deg, transparent 45%, rgba(255,255,255,.6) 46% 48%, transparent 49%); background-size: 22px 20px, 100% 100%; }
 .frame-art--y2k::after { content: "✦  ☆  ✦"; }

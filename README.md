@@ -1,6 +1,6 @@
 # Ruang Foto
 
-Photobooth berbasis browser dengan pilihan enam filter, enam desain bingkai, hitung mundur tiga foto, dan unduhan photo strip. Kamera dan pemrosesan foto berjalan di perangkat pengguna; foto tidak diunggah.
+Photobooth berbasis browser dengan pilihan enam filter, tujuh desain bingkai (termasuk strip hati pink bergaris), hitung mundur tiga foto, dan unduhan photo strip. Kamera dan pemrosesan foto berjalan di perangkat pengguna; foto tidak diunggah.
 
 ## Menjalankan
 
